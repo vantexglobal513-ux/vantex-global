@@ -81,6 +81,8 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .bottom-nav-item:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.app-page.active>.section,.app-page.active>.hero,.app-page.active>.trust,.app-page.active .section .intro{animation:none!important}.reveal-on-scroll{opacity:1!important;transform:none!important;transition:none!important}.app-page .product,.app-page .product img,.bottom-nav,.bottom-nav-item,.btn,.chip,.search,.sort-select,.field input,.field select{transition:none!important}.app-page .product:hover,.app-page .product:hover img,.bottom-nav-item:active,.btn:active{transform:none!important;filter:none!important}}
 
+/* Keep page-level containers visible; animate their contents instead. This prevents a hidden page container from hiding the entire catalogue. */
+.app-page>.section.reveal-on-scroll,.app-page>.hero.reveal-on-scroll,.app-page>.trust.reveal-on-scroll{opacity:1!important;transform:none!important}
 /* Home-page contribution explainer */
 .contribution-wrap{background:#f8f8f4}
 .contribution-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1050px;margin:30px auto}
@@ -328,7 +330,7 @@ $('products').innerHTML=rows.map(p=>{
 const available=Number(p.stock_quantity)>0;
 return '<article class="product">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:180px;background:#f5f3ed;display:grid;place-items:center;color:#c9a64d;font:28px Playfair Display">V</div>')+'<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">From '+new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(marketFromPrices[p.name]||5000)+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p><div class="muted">Indicative starting price only; confirm exact model, supplier and delivery before purchase.</div><div class="muted" style="margin:7px 0">'+(available?Number(p.stock_quantity)+' in stock':'Stock not yet confirmed')+'</div><button class="btn dark" style="width:100%" disabled>Ordering not yet available</button></div></article>'
 }).join('');
-prepareScrollAnimations($('products'));
+prepareScrollAnimations(document);
 $('products').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.add);if(!p||Number(p.stock_quantity)<1)return;const item=cart.find(x=>x.id===p.id);if(item)item.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price_usd),qty:1});localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Added to your cart.')})
 }
 async function loadStore(){const [c,p,fx]=await Promise.all([supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),supabase.from('products').select('id,category_id,name,description,image_url,price_usd,stock_quantity').eq('is_active',true).order('price_usd',{ascending:true}).order('name',{ascending:true}),supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle()]);if(c.error)console.warn(c.error);if(fx.data?.units_per_usd)usdToNgn=Number(fx.data.units_per_usd);categories=c.data||[];products=p.data||[];renderCategories();renderProducts();if(p.error)$('catalogStatus').textContent='Catalogue connection unavailable';}
