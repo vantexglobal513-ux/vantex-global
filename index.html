@@ -52,17 +52,19 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 @media(max-width:620px){.package-grid{grid-template-columns:1fr 1fr;gap:9px}.package-card{padding:14px;min-height:160px}.package-card .package-amount{font-size:20px}}
 @media(max-width:620px){.actions #signInTop{display:inline-flex!important}.actions #createAccountTop{display:inline-flex!important}.actions #cartBtn{display:none!important}.actions .btn{white-space:nowrap;padding:8px 7px;font-size:9px}}
 
-/* VANTEX GLOBAL — subtle, content-first motion system
-   Motion decorates the experience; it never hides, delays or moves copy. */
+/* VANTEX GLOBAL — visible, content-first motion system.
+   Text remains fully visible: motion uses position and surface feedback, never opacity hiding. */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
-.app-page.active{animation:none}
-.reveal-on-scroll{opacity:1;transform:translate3d(0,7px,0);transition:transform .42s cubic-bezier(.2,.65,.25,1);transition-delay:var(--reveal-delay,0ms)}
+@keyframes pageContentEnter{from{transform:translate3d(0,14px,0)}to{transform:translate3d(0,0,0)}}
+.app-page.active>.section,.app-page.active>.hero,.app-page.active>.trust{animation:pageContentEnter .58s cubic-bezier(.2,.65,.25,1) both}
+.app-page.active .section .intro{animation:pageContentEnter .62s cubic-bezier(.2,.65,.25,1) both}
+.reveal-on-scroll{opacity:1;transform:translate3d(0,18px,0);transition:transform .68s cubic-bezier(.2,.65,.25,1);transition-delay:var(--reveal-delay,0ms)}
 .reveal-on-scroll.is-visible{opacity:1;transform:translate3d(0,0,0)}
-.app-page .product{transition:box-shadow .28s ease,border-color .28s ease}
-.app-page .product img{transition:transform .45s cubic-bezier(.2,.65,.25,1)}
+.app-page .product{transition:box-shadow .3s ease,border-color .3s ease}
+.app-page .product img{transition:transform .5s cubic-bezier(.2,.65,.25,1)}
 @media(hover:hover) and (pointer:fine){
- .app-page .product:hover{box-shadow:0 10px 26px rgba(9,39,31,.08);border-color:#d5ded7}
- .app-page .product:hover img{transform:scale(1.025)}
+ .app-page .product:hover{box-shadow:0 12px 30px rgba(9,39,31,.10);border-color:#d5ded7}
+ .app-page .product:hover img{transform:scale(1.035)}
  .btn:hover{box-shadow:0 5px 14px rgba(8,43,37,.12)}
 }
 .bottom-nav{transition:box-shadow .25s ease}
@@ -74,7 +76,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .search,.sort-select,.field input,.field select{transition:border-color .2s ease,box-shadow .2s ease}
 .search:focus,.sort-select:focus,.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,166,77,.12);outline:none}
 .bottom-nav-item:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.reveal-on-scroll{opacity:1!important;transform:none!important;transition:none!important}.app-page .product,.app-page .product img,.bottom-nav,.bottom-nav-item,.btn,.chip,.search,.sort-select,.field input,.field select{transition:none!important}.app-page .product:hover,.app-page .product:hover img,.bottom-nav-item:active,.btn:active{transform:none!important;filter:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.app-page.active>.section,.app-page.active>.hero,.app-page.active>.trust,.app-page.active .section .intro{animation:none!important}.reveal-on-scroll{opacity:1!important;transform:none!important;transition:none!important}.app-page .product,.app-page .product img,.bottom-nav,.bottom-nav-item,.btn,.chip,.search,.sort-select,.field input,.field select{transition:none!important}.app-page .product:hover,.app-page .product:hover img,.bottom-nav-item:active,.btn:active{transform:none!important;filter:none!important}}
 </style>
 </head>
 <body>
