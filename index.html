@@ -97,6 +97,17 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 @media(max-width:850px){.contribution-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.contribution-grid{grid-template-columns:1fr;gap:9px}.contribution-step{padding:17px}.payout-example{padding:15px}}
 
+
+/* Consistent entrance motion for every VANTEX navigation page */
+@keyframes vantexPageEnter{from{opacity:.98;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.app-page.active{animation:vantexPageEnter .48s cubic-bezier(.2,.7,.25,1) both}
+.app-page.active .page-shell>.eyebrow,.app-page.active .page-shell>h2,.app-page.active .page-shell>.intro{animation:vantexPageEnter .55s ease both}
+.app-page.active .page-shell>.page-panel{animation:vantexPageEnter .62s .08s ease both}
+.app-page.active .products .product{animation:vantexPageEnter .48s ease both}
+.app-page.active .products .product:nth-child(3n+2){animation-delay:.05s}
+.app-page.active .products .product:nth-child(3n){animation-delay:.1s}
+@media(prefers-reduced-motion:reduce){.app-page.active,.app-page.active *{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
