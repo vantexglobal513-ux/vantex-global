@@ -1,66 +1,100 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#082b25">
-<meta name="description" content="VANTEX GLOBAL — discover quality products and shop across borders with confidence.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#082b25">
+<meta name="description" content="VANTEX GLOBAL — discover quality products and shop with confidence.">
 <title>VANTEX GLOBAL — Shop Beyond Borders</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--forest:#082b25;--forest2:#123f35;--gold:#c9a64d;--cream:#f5f3ed;--ink:#18231f;--muted:#69746f;--line:#e6e9e4}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"DM Sans",sans-serif}a{color:inherit;text-decoration:none}
-.announcement{background:var(--forest);color:#eee8d8;text-align:center;padding:10px 16px;font-size:11px;letter-spacing:.14em}
-header{height:78px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:white}
-.logo{font:700 24px "Playfair Display",serif;letter-spacing:.07em;color:var(--forest)}.logo span{color:var(--gold)}
-nav{display:flex;gap:30px;color:#46534d;font-size:13px}.nav-actions{display:flex;gap:10px;align-items:center}
-.button{display:inline-flex;justify-content:center;align-items:center;padding:13px 20px;font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:2px;border:1px solid transparent}
-.button-dark{background:var(--forest);color:white}.button-gold{background:var(--gold);color:#17251f}.button-outline{border-color:#cbd4ce;color:var(--forest)}
-.hero{background:linear-gradient(90deg,rgba(5,31,26,.97),rgba(5,31,26,.72)),radial-gradient(ellipse at 82% 35%,#587765,#082b25);color:white;padding:100px 8%;min-height:510px;display:flex;align-items:center}
-.hero-copy{max-width:660px}.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:700;color:var(--gold)}
-h1{font:700 clamp(44px,6vw,72px)/1.06 "Playfair Display",serif;margin:20px 0}.hero p{font-size:16px;line-height:1.85;color:#d9e2dc;max-width:550px;margin:0 0 30px}
-.hero-note{margin-top:25px;color:#c4d0c9;font-size:11px;letter-spacing:.05em}
-.trust{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding:22px 8%;gap:18px;text-align:center;color:#46534d;font-size:12px}
-.section{padding:76px 8%;text-align:center}.section h2{font:700 38px "Playfair Display",serif;color:var(--forest);margin:12px 0}.intro{color:var(--muted);line-height:1.8;max-width:620px;margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;text-align:left}
-.card{background:var(--cream);padding:28px;border:1px solid #ebe8df;min-height:155px}.card .symbol{font-size:22px;color:var(--gold)}.card h3{font:600 19px "Playfair Display",serif;color:var(--forest);margin:13px 0 8px}.card p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}
-.callout{background:var(--cream);padding:55px 8%;display:flex;justify-content:space-between;align-items:center;gap:25px}.callout h2{font:700 30px "Playfair Display",serif;color:var(--forest);margin:0 0 8px}.callout p{color:var(--muted);margin:0;font-size:13px;line-height:1.7}
-footer{background:#061f1b;color:#d6dfd9;padding:30px 8%;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12px}
-@media(max-width:720px){header{height:68px;padding:0 5%}nav{display:none}.logo{font-size:20px}.nav-actions .button-outline{display:none}.hero{padding:75px 7%;min-height:450px}.trust{grid-template-columns:1fr;padding:20px 7%;gap:13px}.section{padding:58px 7%}.cards{grid-template-columns:1fr}.callout{padding:42px 7%;display:block}.callout .button{margin-top:20px}footer{padding:25px 7%}}
+:root{--forest:#082b25;--forest2:#123f35;--gold:#c9a64d;--cream:#f5f3ed;--ink:#18231f;--muted:#69746f;--line:#e6e9e4;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"DM Sans",sans-serif;background:#fff}a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+.announcement{background:var(--forest);color:#eee8d8;text-align:center;padding:10px 16px;font-size:10px;letter-spacing:.15em}
+header{height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:white;position:sticky;top:0;z-index:10}
+.logo{font:700 23px "Playfair Display",serif;letter-spacing:.06em;color:var(--forest)}.logo span{color:var(--gold)}
+nav{display:flex;gap:25px;color:#46534d;font-size:13px}.actions{display:flex;gap:9px;align-items:center}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:12px 17px;font-size:12px;font-weight:700;letter-spacing:.03em;border-radius:3px;border:1px solid transparent;cursor:pointer}
+.dark{background:var(--forest);color:white}.gold{background:var(--gold);color:#17251f}.outline{border-color:#cbd4ce;color:var(--forest);background:white}.quiet{background:#f2f4f1;color:var(--forest)}
+.hero{background:linear-gradient(90deg,rgba(5,31,26,.97),rgba(5,31,26,.70)),radial-gradient(ellipse at 82% 35%,#587765,#082b25);color:white;padding:88px 8%;min-height:455px;display:flex;align-items:center}
+.hero-copy{max-width:660px}.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--gold)}
+h1{font:700 clamp(42px,6vw,68px)/1.06 "Playfair Display",serif;margin:18px 0}.hero p{font-size:15px;line-height:1.85;color:#d9e2dc;max-width:550px;margin:0 0 27px}
+.hero-note{margin-top:22px;color:#c4d0c9;font-size:10px;letter-spacing:.08em}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding:19px 8%;gap:16px;text-align:center;color:#46534d;font-size:11px}
+.section{padding:68px 7%;}.center{text-align:center}.section h2{font:700 35px "Playfair Display",serif;color:var(--forest);margin:10px 0}.intro{color:var(--muted);line-height:1.8;max-width:650px;margin:0 auto;font-size:14px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:28px 0 18px}.search{width:min(360px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:3px;outline-color:var(--gold)}
+.categories{display:flex;gap:9px;overflow:auto;padding:3px 0 14px}.chip{white-space:nowrap;border:1px solid var(--line);background:white;color:#46534d;padding:9px 13px;border-radius:30px;font-size:11px;cursor:pointer}.chip.active{background:var(--forest);color:white;border-color:var(--forest)}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:14px}.product{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:white}.product img{width:100%;height:180px;object-fit:cover;background:var(--cream)}.product-info{padding:14px}.product h3{font:600 16px "Playfair Display",serif;margin:4px 0 8px;color:var(--forest)}.product p{font-size:11px;line-height:1.6;color:var(--muted);min-height:34px}.price{font-weight:700;font-size:14px;margin:10px 0}.empty{grid-column:1/-1;background:var(--cream);padding:35px;text-align:center;color:var(--muted);line-height:1.8;border:1px solid #ebe8df}.empty strong{display:block;color:var(--forest);font:600 20px "Playfair Display",serif;margin-bottom:7px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:35px}.feature{background:var(--cream);padding:25px;border:1px solid #ebe8df}.feature b{font:600 18px "Playfair Display",serif;color:var(--forest)}.feature p{font-size:12px;line-height:1.7;color:var(--muted)}
+.callout{background:var(--cream);padding:48px 8%;display:flex;justify-content:space-between;align-items:center;gap:25px}.callout h2{font:700 29px "Playfair Display",serif;color:var(--forest);margin:0 0 8px}.callout p{color:var(--muted);margin:0;font-size:13px;line-height:1.7}
+footer{background:#061f1b;color:#d6dfd9;padding:28px 8%;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:11px}
+.overlay{position:fixed;inset:0;background:#071b17aa;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}.overlay.open{display:flex}.modal{background:white;width:min(470px,100%);max-height:90vh;overflow:auto;padding:27px;border-radius:6px;box-shadow:0 20px 70px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modal h2{font:700 25px "Playfair Display",serif;color:var(--forest);margin:0}.close{border:0;background:#f1f3ef;border-radius:50%;width:34px;height:34px;cursor:pointer}.field{display:block;margin:13px 0}.field span{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#46534d}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:3px}.muted{color:var(--muted);font-size:12px;line-height:1.7}.status{padding:10px 12px;background:#f4f5f1;border-radius:3px;font-size:12px;margin:12px 0}.status.error{background:#fff0ed;color:#9d3022}.status.ok{background:#eaf5ed;color:#1f6a3c}
+.cart-line,.order-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.cart-line button{border:0;background:none;color:#9d3022;cursor:pointer}.hidden{display:none!important}
+@media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}nav{gap:13px}.feature-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){header{height:66px;padding:0 5%}nav{display:none}.logo{font-size:19px}.actions .outline{display:none}.hero{padding:68px 7%;min-height:420px}.trust{grid-template-columns:1fr;padding:18px 7%;gap:10px}.section{padding:52px 6%}.section h2{font-size:29px}.products{grid-template-columns:1fr 1fr;gap:9px}.product img{height:125px}.product-info{padding:10px}.product h3{font-size:14px}.toolbar{align-items:stretch;flex-direction:column}.feature-grid{grid-template-columns:1fr}.callout{padding:38px 7%;display:block}.callout .btn{margin-top:18px}footer{padding:24px 7%}}
 </style>
 </head>
 <body>
 <div class="announcement">A WORLD OF PRODUCTS · ONE SIMPLE SHOPPING EXPERIENCE</div>
 <header>
 <a class="logo" href="#">VANTEX<span> GLOBAL</span></a>
-<nav aria-label="Main navigation"><a href="#story">Our vision</a><a href="#benefits">Why VANTEX</a><a href="#contact">Contact</a></nav>
-<div class="nav-actions"><a class="button button-outline" href="#story">Explore</a><a class="button button-dark" href="#contact">Get in touch</a></div>
+<nav><a href="#shop">Shop</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
+<div class="actions"><button class="btn outline" id="accountBtn">Sign in</button><button class="btn dark" id="cartBtn">Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
-<section class="hero">
-<div class="hero-copy">
-<div class="eyebrow">WELCOME TO VANTEX GLOBAL</div>
-<h1>Discover more.<br>Shop beyond borders.</h1>
-<p>We are building a modern international shopping experience that brings products closer to customers — with clear information, thoughtful service and confidence at every step.</p>
-<a class="button button-gold" href="#story">DISCOVER OUR VISION&nbsp; →</a>
-<div class="hero-note">INTERNATIONAL COMMERCE, MADE CLEARER.</div>
-</div>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO VANTEX GLOBAL</div><h1>Discover more.<br>Shop beyond borders.</h1><p>Explore a growing range of products with clear information, thoughtful service and a customer-first shopping experience.</p><a class="btn gold" href="#shop">EXPLORE THE SHOP&nbsp; →</a><div class="hero-note">INTERNATIONAL COMMERCE, MADE CLEARER.</div></div></section>
+<div class="trust"><div>✦ Thoughtful product discovery</div><div>✦ Clear product information</div><div>✦ Customer-first experience</div></div>
+<section class="section" id="shop">
+<div class="center"><div class="eyebrow">THE VANTEX COLLECTION</div><h2>Find what you need.</h2><p class="intro">Browse our departments and discover products as they become available.</p></div>
+<div class="toolbar"><input id="search" class="search" type="search" placeholder="Search products…" aria-label="Search products"><span id="catalogStatus" class="muted">Loading catalogue…</span></div>
+<div id="categories" class="categories"><button class="chip active" data-category="all">All departments</button></div>
+<div id="products" class="products"><div class="empty"><strong>Loading the VANTEX catalogue</strong>Please wait a moment.</div></div>
 </section>
-<div class="trust"><div>✦ Thoughtful product discovery</div><div>✦ Clear pricing information</div><div>✦ Customer-first experience</div></div>
-<section class="section" id="story">
-<div class="eyebrow">THE VANTEX STANDARD</div>
-<h2>A simpler way to shop globally.</h2>
-<p class="intro">VANTEX GLOBAL is being developed as a trusted commerce destination. Our focus is to make discovering products, understanding prices and managing orders straightforward for customers wherever they are.</p>
-<div class="cards" id="benefits">
-<article class="card"><div class="symbol">◇</div><h3>Products worth discovering</h3><p>A growing catalogue designed to make browsing and comparing products easier.</p></article>
-<article class="card"><div class="symbol">◎</div><h3>Pricing made clearer</h3><p>Designed with transparent product pricing and local-currency display in mind.</p></article>
-<article class="card"><div class="symbol">↗</div><h3>Service you can follow</h3><p>Customer account and order tools are planned to keep important shopping information together.</p></article>
-</div>
-</section>
-<section class="callout" id="contact"><div><h2>Be part of what’s next.</h2><p>VANTEX GLOBAL is preparing its next steps. Contact us for business and partnership enquiries.</p></div><a class="button button-dark" href="#contact">CONTACT OUR TEAM</a></section>
+<section class="section center" id="about" style="background:#fafaf7"><div class="eyebrow">THE VANTEX STANDARD</div><h2>A simpler way to shop.</h2><p class="intro">VANTEX GLOBAL is being developed as a trusted commerce destination. Our focus is to make discovering products, understanding prices and managing orders straightforward.</p>
+<div class="feature-grid"><article class="feature"><b>Products worth discovering</b><p>A growing catalogue designed to make browsing and comparing products easier.</p></article><article class="feature"><b>Pricing made clearer</b><p>Product prices and currency information will be displayed clearly at checkout.</p></article><article class="feature"><b>Your shopping in one place</b><p>Customer accounts are designed to keep profile and order information together.</p></article></div></section>
+<section class="callout" id="contact"><div><h2>Be part of what’s next.</h2><p>VANTEX GLOBAL is preparing its next steps. Product listings and checkout options are being configured.</p></div><a class="btn dark" href="#shop">EXPLORE CATALOGUE</a></section>
 </main>
 <footer><span>© 2026 VANTEX GLOBAL. All rights reserved.</span><span>Built for a world without shopping borders.</span></footer>
-</body>
-</html>
+
+<div class="overlay" id="authOverlay"><div class="modal"><div class="modal-head"><h2 id="authTitle">Welcome back</h2><button class="close" data-close="authOverlay">×</button></div>
+<div id="authMessage" class="status hidden"></div>
+<form id="authForm"><label class="field" id="nameField"><span>Full name</span><input id="fullName" autocomplete="name" placeholder="Your full name"></label><label class="field"><span>Email address</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field"><span>Password</span><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label><button class="btn dark" id="authSubmit" style="width:100%">Create account</button></form>
+<p class="muted" id="authSwitch">Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a></p>
+<p class="muted">By creating an account, you agree to use VANTEX GLOBAL for legitimate shopping and account activity.</p></div></div>
+
+<div class="overlay" id="accountOverlay"><div class="modal"><div class="modal-head"><h2>My account</h2><button class="close" data-close="accountOverlay">×</button></div><div id="accountContent"></div></div></div>
+<div class="overlay" id="cartOverlay"><div class="modal"><div class="modal-head"><h2>Your cart</h2><button class="close" data-close="cartOverlay">×</button></div><div id="cartContent"></div></div></div>
+<div id="toast" class="status hidden" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;box-shadow:0 5px 24px #0002"></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://czurnmeviqqdefrwgzom.supabase.co';
+const SUPABASE_KEY='sb_publishable_lO-bhIrM5bIl7fGLdwBt3A_uzxFBMcF';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup';
+const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(n);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(message,error=false){const el=$('toast');el.textContent=message;el.className='status '+(error?'error':'ok');setTimeout(()=>el.classList.add('hidden'),3200)}
+function open(id){$(id).classList.add('open')}function close(id){$(id).classList.remove('open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close(o.id)}));
+function renderCart(){ $('cartCount').textContent=cart.reduce((n,x)=>n+x.qty,0); const host=$('cartContent'); if(!cart.length){host.innerHTML='<p class="muted">Your cart is empty. Browse the catalogue to add products.</p>';return}
+host.innerHTML=cart.map((x,i)=>'<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+money(x.price)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'<br><button data-remove="'+i+'">Remove</button></span></div>').join('')+'<div class="cart-line"><b>Subtotal</b><b>'+money(cart.reduce((n,x)=>n+x.price*x.qty,0))+'</b></div><div class="status">Online checkout is being connected. Your cart is saved on this device; no payment has been taken.</div>';
+host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()})}
+$('cartBtn').onclick=()=>{renderCart();open('cartOverlay')};
+function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
+function renderProducts(){const q=$('search').value.trim().toLowerCase();const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));$('catalogStatus').textContent=products.length+' product'+(products.length===1?'':'s')+' available';
+if(!rows.length){$('products').innerHTML='<div class="empty"><strong>'+(products.length?'No matching products':'Our catalogue is being prepared')+'</strong>'+(products.length?'Try another search or department.':'Product listings will appear here once the VANTEX team publishes verified stock and prices.')+'</div>';return}
+$('products').innerHTML=rows.map(p=>'<article class="product">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy">':'<div style="height:180px;background:#f5f3ed;display:grid;place-items:center;color:#c9a64d;font:28px Playfair Display">V</div>')+'<div class="product-info"><h3>'+safe(p.name)+'</h3><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p><div class="price">'+(p.price_ngn?money(p.price_ngn):'Price on request')+'</div><button class="btn dark" style="width:100%" data-add="'+p.id+'" '+(!p.price_ngn?'disabled':'')+'>Add to cart</button></div></article>').join('');
+$('products').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.add);const item=cart.find(x=>x.id===p.id);if(item)item.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price_ngn),qty:1});localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Added to your cart.')})}
+async function loadStore(){const [c,p]=await Promise.all([supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),supabase.from('products').select('id,category_id,name,description,image_url,stock_quantity').eq('is_active',true).gt('stock_quantity',0).order('created_at',{ascending:false})]);if(c.error)console.warn(c.error);categories=c.data||[];products=(p.data||[]).map(x=>({...x,price_ngn:null}));renderCategories();renderProducts();if(p.error)$('catalogStatus').textContent='Catalogue connection unavailable';}
+$('search').addEventListener('input',renderProducts);
+function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='signup'?'Create your account':'Welcome back';$('authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('nameField').classList.toggle('hidden',mode!=='signup');$('authSwitch').innerHTML=mode==='signup'?'Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a>':'New to VANTEX? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Create account</a>';document.getElementById('switchAuth').onclick=e=>{e.preventDefault();setAuthMode(mode==='signup'?'signin':'signup')}}
+$('accountBtn').onclick=()=>{if(session)showAccount();else{setAuthMode('signup');$('authMessage').classList.add('hidden');open('authOverlay')}};
+$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;button.textContent='Please wait…';$('authMessage').classList.add('hidden');try{const email=$('email').value.trim(),password=$('password').value,name=$('fullName').value.trim();if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;if(data.session){session=data.session;await supabase.from('profiles').upsert({id:data.user.id,full_name:name,preferred_currency:'NGN'});close('authOverlay');toast('Your account is ready.');showAccount()}else{$('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';$('authMessage').className='status ok'}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;close('authOverlay');toast('You are signed in.');showAccount()}}catch(err){$('authMessage').textContent=err.message||'Unable to complete sign in.';$('authMessage').className='status error'}finally{button.disabled=false;button.textContent=authMode==='signup'?'Create account':'Sign in'}};
+async function showAccount(){if(!session)return;open('accountOverlay');const host=$('accountContent');host.innerHTML='<p class="muted">Loading your account…</p>';const [profile,orders]=await Promise.all([supabase.from('profiles').select('full_name,phone,preferred_currency').eq('id',session.user.id).maybeSingle(),supabase.from('orders').select('id,order_number,status,total_usd,currency_code,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(10)]);const p=profile.data||{};host.innerHTML='<div class="status">Signed in as <b>'+safe(session.user.email)+'</b></div><h3 style="font:600 18px Playfair Display;color:#082b25">Profile</h3><label class="field"><span>Full name</span><input id="profileName" value="'+safe(p.full_name||'')+'"></label><label class="field"><span>Phone</span><input id="profilePhone" value="'+safe(p.phone||'')+'"></label><label class="field"><span>Preferred currency</span><select id="profileCurrency"><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollar</option></select></label><button class="btn dark" id="saveProfile">Save profile</button><h3 style="font:600 18px Playfair Display;color:#082b25;margin-top:25px">My orders</h3>'+(orders.data?.length?orders.data.map(o=>'<div class="order-line"><span><b>'+safe(o.order_number)+'</b><br>'+new Date(o.created_at).toLocaleDateString()+' · '+safe(o.status)+'</span><b>'+safe(o.currency_code)+' '+Number(o.total_usd).toFixed(2)+'</b></div>').join(''):'<p class="muted">No orders yet. Your confirmed orders will appear here.</p>')+'<p class="muted">Weekly earnings or withdrawal balances are not enabled. The business payment model must be verified and configured before any such balance is displayed.</p><button class="btn outline" id="signOut" style="margin-top:12px">Sign out</button>';if(p.preferred_currency)$('profileCurrency').value=p.preferred_currency;$('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};$('signOut').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message,true);else{session=null;close('accountOverlay');$('accountBtn').textContent='Sign in';toast('You have signed out.')}}}
+supabase.auth.onAuthStateChange((_event,s)=>{session=s;$('accountBtn').textContent=s?'My account':'Sign in'});
+const {data:{session:initial}}=await supabase.auth.getSession();session=initial;if(session)$('accountBtn').textContent='My account';
+renderCart();loadStore();
+</script>
+</body></html>
