@@ -231,7 +231,8 @@ function showVantexPage(page){
 document.addEventListener('click',event=>{const button=event.target.closest('[data-page]');if(!button)return;event.preventDefault();showVantexPage(button.dataset.page)});
 
 let pendingReferralCode=new URLSearchParams(location.search).get('ref')||localStorage.getItem('vantex_pending_referral')||''; if(pendingReferralCode)localStorage.setItem('vantex_pending_referral',pendingReferralCode);
-async function applyPendingReferral(){if(!pendingReferralCode||!session)return;const {data,error}=await supabase.rpc('claim_referral_code',{p_code:pendingReferralCode});if(!error){localStorage.removeItem('vantex_pending_referral');pendingReferralCode='';if(data)toast('Referral link applied to your account.')}else console.warn('Referral attribution pending:',error.message)}\nlet session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup', usdToNgn=1393.67;
+async function applyPendingReferral(){if(!pendingReferralCode||!session)return;const {data,error}=await supabase.rpc('claim_referral_code',{p_code:pendingReferralCode});if(!error){localStorage.removeItem('vantex_pending_referral');pendingReferralCode='';if(data)toast('Referral link applied to your account.')}else console.warn('Referral attribution pending:',error.message)}
+let session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup', usdToNgn=1393.67;
 const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n)*usdToNgn);
 const marketFromPrices={
 'Adjustable Dumbbell Pair':25000,'Automatic Coffee Maker':33500,'Baby Care Gift Bundle':15500,'Baby Stroller':252500,'Bed Linen Set':6999,'Camping Tent for Two':45000,'Car Care Cleaning Kit':12765,'Car Dash Camera':25073,'Car Phone Holder':5995,'Ceramic Dinnerware Set':25000,
