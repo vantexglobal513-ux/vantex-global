@@ -31,13 +31,24 @@ footer{background:#061f1b;color:#d6dfd9;padding:28px 8%;display:flex;justify-con
 .cart-line,.order-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.cart-line button{border:0;background:none;color:#9d3022;cursor:pointer}.hidden{display:none!important}
 @media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}nav{gap:13px}.feature-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){header{height:66px;padding:0 5%}nav{display:none}.logo{font-size:19px}.actions .outline{display:none}.hero{padding:68px 7%;min-height:420px}.trust{grid-template-columns:1fr;padding:18px 7%;gap:10px}.section{padding:52px 6%}.section h2{font-size:29px}.products{grid-template-columns:1fr 1fr;gap:9px}.product img{height:125px}.product-info{padding:10px}.product h3{font-size:14px}.toolbar{align-items:stretch;flex-direction:column}.feature-grid{grid-template-columns:1fr}.callout{padding:38px 7%;display:block}.callout .btn{margin-top:18px}footer{padding:24px 7%}}
+
+.package-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:34px auto 0;max-width:1050px;text-align:left}
+.package-card{border:1px solid var(--line);border-radius:5px;padding:22px;background:#fff;display:flex;flex-direction:column;min-height:172px}
+.package-card .package-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.package-card .package-amount{font:700 25px "Playfair Display",serif;color:var(--forest);margin:12px 0}
+.package-card .package-note{font-size:11px;line-height:1.65;color:var(--muted);margin:0 0 16px}
+.package-card .btn{margin-top:auto}
+.package-card.featured{border-color:var(--gold);background:#fbf8ef}
+.package-disclosure{max-width:850px;margin:24px auto 0;padding:16px 18px;background:var(--cream);border-left:3px solid var(--gold);font-size:11px;line-height:1.8;color:#59645e;text-align:left}
+@media(max-width:850px){.package-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.package-grid{grid-template-columns:1fr 1fr;gap:9px}.package-card{padding:14px;min-height:160px}.package-card .package-amount{font-size:20px}}
 </style>
 </head>
 <body>
 <div class="announcement">A WORLD OF PRODUCTS · ONE SIMPLE SHOPPING EXPERIENCE</div>
 <header>
 <a class="logo" href="#">VANTEX<span> GLOBAL</span></a>
-<nav><a href="#shop">Shop</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
+<nav><a href="#shop">Shop</a><a href="#packages">Business packages</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
 <div class="actions"><button class="btn outline" id="accountBtn">Sign in</button><button class="btn dark" id="cartBtn">Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
@@ -48,6 +59,28 @@ footer{background:#061f1b;color:#d6dfd9;padding:28px 8%;display:flex;justify-con
 <div class="toolbar"><input id="search" class="search" type="search" placeholder="Search products…" aria-label="Search products"><span id="catalogStatus" class="muted">Loading catalogue…</span></div><p class="muted" style="margin:-7px 0 16px">Prices shown in Nigerian naira using an indicative USD/NGN reference rate. Sample prices are not final selling prices.</p>
 <div id="categories" class="categories"><button class="chip active" data-category="all">All departments</button></div>
 <div id="products" class="products"><div class="empty"><strong>Loading the VANTEX catalogue</strong>Please wait a moment.</div></div>
+</section>
+
+<section class="section" id="packages" style="background:#fafaf7">
+<div class="center"><div class="eyebrow">VANTEX BUSINESS OPTIONS</div><h2>Choose your package level.</h2><p class="intro">Explore the available capital contribution levels, arranged from the lowest amount to the highest.</p></div>
+<div class="package-grid">
+<article class="package-card"><span class="package-label">Starter</span><div class="package-amount">₦2,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Basic</span><div class="package-amount">₦5,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Standard</span><div class="package-amount">₦10,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Growth</span><div class="package-amount">₦20,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Premium</span><div class="package-amount">₦35,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Advanced</span><div class="package-amount">₦50,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Professional</span><div class="package-amount">₦70,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Executive</span><div class="package-amount">₦85,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Business</span><div class="package-amount">₦100,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Enterprise</span><div class="package-amount">₦250,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Business Plus</span><div class="package-amount">₦500,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Partner</span><div class="package-amount">₦1,000,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Gold Partner</span><div class="package-amount">₦2,000,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card"><span class="package-label">Platinum Partner</span><div class="package-amount">₦5,000,000</div><p class="package-note">Capital contribution level</p><a class="btn outline" href="#contact">Enquire</a></article>
+<article class="package-card featured"><span class="package-label">Premier Partner</span><div class="package-amount">₦10,000,000</div><p class="package-note">Capital contribution level</p><a class="btn gold" href="#contact">Enquire</a></article>
+</div>
+<div class="package-disclosure"><b>Important information:</b> These amounts show package levels only. They are not a promise of profit, weekly income, or repayment. Any participation must be subject to verified business operations, written terms, applicable regulatory approvals and clear disclosure of risks before funds are accepted.</div>
 </section>
 <section class="section center" id="about" style="background:#fafaf7"><div class="eyebrow">THE VANTEX STANDARD</div><h2>A simpler way to shop.</h2><p class="intro">VANTEX GLOBAL is being developed as a trusted commerce destination. Our focus is to make discovering products, understanding prices and managing orders straightforward.</p>
 <div class="feature-grid"><article class="feature"><b>Products worth discovering</b><p>A growing catalogue designed to make browsing and comparing products easier.</p></article><article class="feature"><b>Pricing made clearer</b><p>Product prices and currency information will be displayed clearly at checkout.</p></article><article class="feature"><b>Your shopping in one place</b><p>Customer accounts are designed to keep profile and order information together.</p></article></div></section>
