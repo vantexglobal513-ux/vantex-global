@@ -268,7 +268,9 @@ async function renderAccountPage(){
  ]);
  const code=p?.referral_code||'';
  const shareUrl=code?location.origin+location.pathname+'?ref='+encodeURIComponent(code):'';
- const earned=(commissions||[]).filter(x=>x.status==='earned').reduce((n,x)=>n+Number(x.commission_amount_usd||0),0);
+ const earnedGross=(commissions||[]).filter(x=>x.status==='earned').reduce((n,x)=>n+Number(x.commission_amount_usd||0),0);
+ const reserved=(withdrawals||[]).filter(x=>['pending','approved','paid'].includes(x.status)).reduce((n,x)=>n+Number(x.amount_usd||0),0);
+ const earned=Math.max(0,earnedGross-reserved);
  const total=(commissions||[]).filter(x=>x.status==='earned'||x.status==='paid').reduce((n,x)=>n+Number(x.commission_amount_usd||0),0);
  const statusLabel=s=>({earned:'Earned',reversed:'Reversed',paid:'Paid',pending:'Pending',approved:'Approved',rejected:'Rejected'}[s]||s);
  host.innerHTML='<div class="status">Signed in as <b>'+safe(session.user.email)+'</b></div>'+
