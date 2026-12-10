@@ -118,7 +118,8 @@ $('cartBtn').onclick=()=>{renderCart();open('cartOverlay')};
 function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
 function renderProducts(){
 const q=$('search').value.trim().toLowerCase();
-const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));\nconst sort=$('sortProducts').value;rows.sort((a,b)=>sort==='high'?Number(b.price_usd)-Number(a.price_usd):sort==='name'?a.name.localeCompare(b.name):Number(a.price_usd)-Number(b.price_usd));
+const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));
+const sort=$('sortProducts').value;rows.sort((a,b)=>sort==='high'?Number(b.price_usd)-Number(a.price_usd):sort==='name'?a.name.localeCompare(b.name):Number(a.price_usd)-Number(b.price_usd));
 $('catalogStatus').textContent=products.length+' product'+(products.length===1?'':'s')+' in catalogue';
 if(!rows.length){$('products').innerHTML='<div class="empty"><strong>'+(products.length?'No matching products':'Our catalogue is being prepared')+'</strong>'+(products.length?'Try another search or department.':'Product listings will appear here once the VANTEX team publishes verified stock and prices.')+'</div>';return}
 $('products').innerHTML=rows.map(p=>{
