@@ -52,6 +52,9 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 @media(max-width:620px){.package-grid{grid-template-columns:1fr 1fr;gap:9px}.package-card{padding:14px;min-height:160px}.package-card .package-amount{font-size:20px}}
 @media(max-width:620px){.actions #signInTop{display:inline-flex}.actions #createAccountTop{display:inline-flex}.actions #cartBtn{display:none!important}.actions .btn{white-space:nowrap;padding:8px 7px;font-size:9px}}
 
+/* Keep auth actions mutually exclusive; component styles must not override hidden state. */
+.actions button[hidden]{display:none!important}
+
 /* VANTEX GLOBAL — visible, content-first motion system.
    Text remains fully visible: motion uses position and surface feedback, never opacity hiding. */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
