@@ -52,21 +52,29 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 @media(max-width:620px){.package-grid{grid-template-columns:1fr 1fr;gap:9px}.package-card{padding:14px;min-height:160px}.package-card .package-amount{font-size:20px}}
 @media(max-width:620px){.actions #signInTop{display:inline-flex!important}.actions #createAccountTop{display:inline-flex!important}.actions #cartBtn{display:none!important}.actions .btn{white-space:nowrap;padding:8px 7px;font-size:9px}}
 
-/* VANTEX GLOBAL — refined motion system */
+/* VANTEX GLOBAL — subtle, content-first motion system
+   Motion decorates the experience; it never hides, delays or moves copy. */
 html{scroll-behavior:smooth;scroll-padding-top:88px}
-.app-page{will-change:opacity}
-.app-page.active{animation:pageEnter .48s cubic-bezier(.2,.7,.2,1) both}
-@keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.reveal-on-scroll{opacity:0;transform:translate3d(0,26px,0);transition:opacity .72s cubic-bezier(.2,.65,.25,1),transform .72s cubic-bezier(.2,.65,.25,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
+.app-page.active{animation:none}
+.reveal-on-scroll{opacity:1;transform:translate3d(0,7px,0);transition:transform .42s cubic-bezier(.2,.65,.25,1);transition-delay:var(--reveal-delay,0ms)}
 .reveal-on-scroll.is-visible{opacity:1;transform:translate3d(0,0,0)}
-.app-page .product{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
-.app-page .product:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(9,39,31,.10)}
-.bottom-nav{transition:box-shadow .25s ease,background .25s ease}
-.bottom-nav-item{transition:color .2s ease,transform .2s ease}
-.bottom-nav-item:active{transform:scale(.94)}
-.btn{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
-.btn:active{transform:translateY(1px) scale(.985)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.app-page.active{animation:none!important}.reveal-on-scroll{opacity:1!important;transform:none!important;transition:none!important}.app-page .product,.bottom-nav,.bottom-nav-item,.btn{transition:none!important}.app-page .product:hover,.bottom-nav-item:active,.btn:active{transform:none!important}}
+.app-page .product{transition:box-shadow .28s ease,border-color .28s ease}
+.app-page .product img{transition:transform .45s cubic-bezier(.2,.65,.25,1)}
+@media(hover:hover) and (pointer:fine){
+ .app-page .product:hover{box-shadow:0 10px 26px rgba(9,39,31,.08);border-color:#d5ded7}
+ .app-page .product:hover img{transform:scale(1.025)}
+ .btn:hover{box-shadow:0 5px 14px rgba(8,43,37,.12)}
+}
+.bottom-nav{transition:box-shadow .25s ease}
+.bottom-nav-item{transition:color .2s ease}
+.bottom-nav-item:active{color:var(--gold)}
+.btn{transition:box-shadow .2s ease,background-color .2s ease}
+.btn:active{filter:brightness(.97)}
+.chip{transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.search,.sort-select,.field input,.field select{transition:border-color .2s ease,box-shadow .2s ease}
+.search:focus,.sort-select:focus,.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,166,77,.12);outline:none}
+.bottom-nav-item:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.reveal-on-scroll{opacity:1!important;transform:none!important;transition:none!important}.app-page .product,.app-page .product img,.bottom-nav,.bottom-nav-item,.btn,.chip,.search,.sort-select,.field input,.field select{transition:none!important}.app-page .product:hover,.app-page .product:hover img,.bottom-nav-item:active,.btn:active{transform:none!important;filter:none!important}}
 </style>
 </head>
 <body>
