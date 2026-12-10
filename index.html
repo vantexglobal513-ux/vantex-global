@@ -50,7 +50,7 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 .package-disclosure{max-width:850px;margin:24px auto 0;padding:16px 18px;background:var(--cream);border-left:3px solid var(--gold);font-size:11px;line-height:1.8;color:#59645e;text-align:left}
 @media(max-width:850px){.package-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.package-grid{grid-template-columns:1fr 1fr;gap:9px}.package-card{padding:14px;min-height:160px}.package-card .package-amount{font-size:20px}}
-@media(max-width:620px){.actions #signInTop{display:inline-flex!important}.actions #createAccountTop{display:inline-flex!important}.actions #cartBtn{display:none!important}.actions .btn{white-space:nowrap;padding:8px 7px;font-size:9px}}
+@media(max-width:620px){.actions #signInTop{display:inline-flex}.actions #createAccountTop{display:inline-flex}.actions #cartBtn{display:none!important}.actions .btn{white-space:nowrap;padding:8px 7px;font-size:9px}}
 
 /* VANTEX GLOBAL — visible, content-first motion system.
    Text remains fully visible: motion uses position and surface feedback, never opacity hiding. */
@@ -115,7 +115,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 <header>
 <a class="logo" href="#">VANTEX<span> GLOBAL</span></a>
 <nav><a href="#shop">Shop</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
-<div class="actions"><button class="btn outline" id="signInTop">Log in</button><button class="btn gold" id="createAccountTop">Create account</button><button class="btn dark" id="cartBtn">Cart <span id="cartCount">0</span></button></div>
+<div class="actions"><button class="btn outline" id="signInTop">Log in</button><button class="btn gold" id="createAccountTop">Create account</button><button class="btn dark" id="signOutTop" hidden>Log out</button><button class="btn dark" id="cartBtn">Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
 <div class="app-page active" id="pageHome"><section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO VANTEX GLOBAL</div><h1>Discover more.<br>Shop beyond borders.</h1><p>Explore a growing range of products with clear information, thoughtful service and a customer-first shopping experience.</p><button type="button" class="btn gold" data-page="Shop">EXPLORE THE SHOP&nbsp; →</button><div class="hero-note">INTERNATIONAL COMMERCE, MADE CLEARER.</div></div></section>
@@ -242,6 +242,7 @@ const marketFromPrices={
 'Stainless Steel Cookware Set':120000,'Travel Backpack':5360,'Ultrabook Laptop':420000,'Unisex Casual Hoodie':7500,'USB-C Fast Charger':8000,'Vantex Everyday Smartphone':140000,'Wireless Headphones':7198,'Wireless Keyboard and Mouse':2999,'Wireless Presentation Clicker':17500,'Yoga Mat and Blocks':4000
 };
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function updateAuthHeader(){const signedIn=!!session;$('signInTop').hidden=signedIn;$('createAccountTop').hidden=signedIn;$('signOutTop').hidden=!signedIn;}
 function toast(message,error=false){const el=$('toast');el.textContent=message;el.className='status '+(error?'error':'ok');setTimeout(()=>el.classList.add('hidden'),3200)}
 function open(id){$(id).classList.add('open')}function close(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
@@ -308,6 +309,7 @@ async function renderAccountPage(){
 }
 
 $('cartBtn').onclick=()=>navigatePage('Cart');
+$('signOutTop').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error){toast(error.message,true);return}session=null;updateAuthHeader();renderAccountPage();toast('You have signed out.')};
 $('signInTop').onclick=()=>{setAuthMode('signin');$('authMessage').classList.add('hidden');open('authOverlay')};
 $('createAccountTop').onclick=()=>{setAuthMode('signup');$('authMessage').classList.add('hidden');open('authOverlay')};
 function setActiveNav(id){document.querySelectorAll('.bottom-nav-item').forEach(b=>b.classList.toggle('active',b.id===id))}
@@ -332,8 +334,8 @@ $('search').addEventListener('input',renderProducts);$('sortProducts').addEventL
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='signup'?'Create your account':'Welcome back';$('authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('nameField').classList.toggle('hidden',mode!=='signup');$('authSwitch').innerHTML=mode==='signup'?'Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a>':'New to VANTEX? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Create account</a>';document.getElementById('switchAuth').onclick=e=>{e.preventDefault();setAuthMode(mode==='signup'?'signin':'signup')}}
 
 $('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;button.textContent='Please wait…';$('authMessage').classList.add('hidden');try{const email=$('email').value.trim(),password=$('password').value,name=$('fullName').value.trim();if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;if(data.session){session=data.session;await supabase.from('profiles').upsert({id:data.user.id,full_name:name,preferred_currency:'NGN'});await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount()}else{$('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';$('authMessage').className='status ok'}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;await applyPendingReferral();close('authOverlay');toast('You are signed in.');showAccount()}}catch(err){$('authMessage').textContent=err.message||'Unable to complete sign in.';$('authMessage').className='status error'}finally{button.disabled=false;button.textContent=authMode==='signup'?'Create account':'Sign in'}};
-supabase.auth.onAuthStateChange((_event,s)=>{session=s;if(s)applyPendingReferral();});
-const {data:{session:initial}}=await supabase.auth.getSession();session=initial;
+supabase.auth.onAuthStateChange((_event,s)=>{session=s;updateAuthHeader();if(s)applyPendingReferral();});
+const {data:{session:initial}}=await supabase.auth.getSession();session=initial;updateAuthHeader();
 renderCart();loadStore();
 </script>
 </body></html>
