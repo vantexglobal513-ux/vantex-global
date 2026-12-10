@@ -61,7 +61,7 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 <div class="actions"><button class="btn outline" id="signInTop">Log in</button><button class="btn gold" id="createAccountTop">Create account</button><button class="btn dark" id="cartBtn">Cart <span id="cartCount">0</span></button></div>
 </header>
 <main>
-<div class="app-page active" id="pageHome"><section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO VANTEX GLOBAL</div><h1>Discover more.<br>Shop beyond borders.</h1><p>Explore a growing range of products with clear information, thoughtful service and a customer-first shopping experience.</p><a class="btn gold" href="#shop">EXPLORE THE SHOP&nbsp; →</a><div class="hero-note">INTERNATIONAL COMMERCE, MADE CLEARER.</div></div></section>
+<div class="app-page active" id="pageHome"><section class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO VANTEX GLOBAL</div><h1>Discover more.<br>Shop beyond borders.</h1><p>Explore a growing range of products with clear information, thoughtful service and a customer-first shopping experience.</p><button type="button" class="btn gold" data-page="Shop">EXPLORE THE SHOP&nbsp; →</button><div class="hero-note">INTERNATIONAL COMMERCE, MADE CLEARER.</div></div></section>
 <div class="trust"><div>✦ Thoughtful product discovery</div><div>✦ Clear product information</div><div>✦ Customer-first experience</div></div>
 
 
@@ -82,11 +82,11 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 </main>
 <footer><span>© 2026 VANTEX GLOBAL. All rights reserved.</span><span>Built for a world without shopping borders.</span></footer>
 <div class="bottom-nav" aria-label="Main navigation">
-<button type="button" class="bottom-nav-item active" id="bottomHome"><span class="nav-symbol">⌂</span><span>Home</span></button>
-<button type="button" class="bottom-nav-item" id="bottomShop"><span class="nav-symbol">▦</span><span>Shop</span></button>
-<button type="button" class="bottom-nav-item" id="bottomOrders"><span class="nav-symbol">↻</span><span>Orders</span></button>
-<button type="button" class="bottom-nav-item" id="bottomCart"><span class="nav-symbol">🛒</span><span>Cart</span><span class="nav-count" id="bottomCartCount">0</span></button>
-<button type="button" class="bottom-nav-item" id="bottomAccount"><span class="nav-symbol">♙</span><span>Account</span></button>
+<button type="button" class="bottom-nav-item active" id="bottomHome" data-page="Home"><span class="nav-symbol">⌂</span><span>Home</span></button>
+<button type="button" class="bottom-nav-item" id="bottomShop" data-page="Shop"><span class="nav-symbol">▦</span><span>Shop</span></button>
+<button type="button" class="bottom-nav-item" id="bottomOrders" data-page="Orders"><span class="nav-symbol">↻</span><span>Orders</span></button>
+<button type="button" class="bottom-nav-item" id="bottomCart" data-page="Cart"><span class="nav-symbol">🛒</span><span>Cart</span><span class="nav-count" id="bottomCartCount">0</span></button>
+<button type="button" class="bottom-nav-item" id="bottomAccount" data-page="Account"><span class="nav-symbol">♙</span><span>Account</span></button>
 </div>
 <div class="overlay" id="authOverlay"><div class="modal"><div class="modal-head"><h2 id="authTitle">Welcome back</h2><button class="close" data-close="authOverlay">×</button></div>
 <div id="authMessage" class="status hidden"></div>
@@ -104,6 +104,19 @@ const SUPABASE_URL='https://czurnmeviqqdefrwgzom.supabase.co';
 const SUPABASE_KEY='sb_publishable_lO-bhIrM5bIl7fGLdwBt3A_uzxFBMcF';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+function showVantexPage(page){
+ const target=document.getElementById('page'+page);
+ if(!target){console.error('VANTEX page missing:',page);return}
+ document.querySelectorAll('.app-page').forEach(el=>{el.classList.remove('active');el.style.display='none'});
+ target.classList.add('active');target.style.display='block';
+ document.querySelectorAll('.bottom-nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+ window.scrollTo({top:0,behavior:'auto'});
+ if(page==='Cart'&&typeof renderCart==='function')renderCart();
+ if(page==='Orders'&&typeof loadOrdersPage==='function')loadOrdersPage();
+ if(page==='Account'&&typeof renderAccountPage==='function')renderAccountPage();
+}
+document.addEventListener('click',event=>{const button=event.target.closest('[data-page]');if(!button)return;event.preventDefault();showVantexPage(button.dataset.page)});
+
 let session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup', usdToNgn=1393.67;
 const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n)*usdToNgn);
 const marketFromPrices={
@@ -121,17 +134,12 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 function renderCart(){ $('cartCount').textContent=cart.reduce((n,x)=>n+x.qty,0);$('bottomCartCount').textContent=cart.reduce((n,x)=>n+x.qty,0); const host=$('cartPageContent'); if(!cart.length){host.innerHTML='<div class="page-empty"><h3>Your cart is empty</h3><p>Browse the shop and add products you love. Your selected items will appear here.</p><button class="btn dark page-action" id="continueShopping">Continue shopping</button></div>';$('continueShopping').onclick=()=>navigatePage('Shop');return}
 host.innerHTML=cart.map((x,i)=>'<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+money(x.price)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'<br><button data-remove="'+i+'">Remove</button></span></div>').join('')+'<div class="cart-line"><b>Subtotal</b><b>'+money(cart.reduce((n,x)=>n+x.price*x.qty,0))+'</b></div><div class="status">Online checkout is being connected. No payment has been taken.</div><button class="btn outline page-action" id="continueShopping">Continue shopping</button>';
 host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});$('continueShopping').onclick=()=>navigatePage('Shop')}
-function navigatePage(name){const key=name.toLowerCase();document.querySelectorAll('.app-page').forEach(p=>p.classList.remove('active'));$('page'+name).classList.add('active');setActiveNav('bottom'+name);window.scrollTo({top:0,behavior:'smooth'});if(name==='Cart')renderCart();if(name==='Orders')loadOrdersPage();if(name==='Account')renderAccountPage()}
+function navigatePage(name){showVantexPage(name)}
 async function loadOrdersPage(){const host=$('ordersPageContent');if(!session){host.innerHTML='<div class="page-empty"><h3>Log in to view your orders</h3><p>Your order history and transaction updates are private to your account.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}host.innerHTML='<p class="muted">Loading your orders…</p>';const {data,error}=await supabase.from('orders').select('id,order_number,status,total_usd,currency_code,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30);if(error){host.innerHTML='<p class="muted">We could not load your orders right now. Please try again later.</p>';return}host.innerHTML=data?.length?data.map(o=>'<div class="order-line"><span><b>'+safe(o.order_number||'Order')+'</b><br>'+new Date(o.created_at).toLocaleDateString()+' · '+safe(o.status)+'</span><b>'+safe(o.currency_code||'USD')+' '+Number(o.total_usd||0).toFixed(2)+'</b></div>').join(''):'<div class="page-empty"><h3>No orders yet</h3><p>When you place an order, its status and transaction details will appear here.</p><button class="btn dark page-action" id="ordersShop">Explore shop</button></div>';if($('ordersShop'))$('ordersShop').onclick=()=>navigatePage('Shop')}
 async function renderAccountPage(){const host=$('accountPageContent');if(!session){host.innerHTML='<div class="page-empty"><h3>Welcome to your account</h3><p>Log in or create an account to manage your profile and orders.</p><button class="btn dark page-action" id="accountLogin">Log in</button> <button class="btn outline page-action" id="accountSignup">Create account</button></div>';$('accountLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};$('accountSignup').onclick=()=>{setAuthMode('signup');open('authOverlay')};return}host.innerHTML='<p class="muted">Loading your profile…</p>';const {data:p}=await supabase.from('profiles').select('full_name,phone,preferred_currency').eq('id',session.user.id).maybeSingle();host.innerHTML='<div class="status">Signed in as <b>'+safe(session.user.email)+'</b></div><label class="field"><span>Full name</span><input id="profileName" value="'+safe(p?.full_name||'')+'"></label><label class="field"><span>Phone</span><input id="profilePhone" value="'+safe(p?.phone||'')+'"></label><label class="field"><span>Preferred currency</span><select id="profileCurrency"><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollar</option></select></label><button class="btn dark" id="saveProfile">Save profile</button><button class="btn outline" id="signOutPage" style="margin-left:8px">Sign out</button>';if(p?.preferred_currency)$('profileCurrency').value=p.preferred_currency;$('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};$('signOutPage').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message,true);else{session=null;renderAccountPage();toast('You have signed out.')}}}
 $('cartBtn').onclick=()=>navigatePage('Cart');
 $('signInTop').onclick=()=>{setAuthMode('signin');$('authMessage').classList.add('hidden');open('authOverlay')};
 $('createAccountTop').onclick=()=>{setAuthMode('signup');$('authMessage').classList.add('hidden');open('authOverlay')};
-$('bottomHome').onclick=()=>navigatePage('Home');
-$('bottomShop').onclick=()=>navigatePage('Shop');
-$('bottomOrders').onclick=()=>navigatePage('Orders');
-$('bottomCart').onclick=()=>navigatePage('Cart');
-$('bottomAccount').onclick=()=>navigatePage('Account');
 function setActiveNav(id){document.querySelectorAll('.bottom-nav-item').forEach(b=>b.classList.toggle('active',b.id===id))}
 
 function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
