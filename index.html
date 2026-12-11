@@ -275,16 +275,26 @@ if(languageSelect){
  languageSelect.addEventListener('change',()=>{
   applyLanguage(languageSelect.value);persistLanguage(languageSelect.value);
   const target=languageSelect.value==='auto'?(navigator.language||'en').split('-')[0]:languageSelect.value;
-  const googleSelect=document.querySelector('.goog-te-combo');
-  if(googleSelect){googleSelect.value=target;googleSelect.dispatchEvent(new Event('change'))}
+  applyExternalTranslation(languageSelect.value)
  });
 }
-window.googleTranslateElementInit=function(){
- if(window.google?.translate?.TranslateElement){
-  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,fr,es,hi,id,pt,ar,de,zh-CN,ja,sw,yo,ha,ig,bn',autoDisplay:false},'google_translate_element');
-  const code=(languageSelect?.value==='auto'?(navigator.language||'en').split('-')[0]:languageSelect?.value)||'en';
-  setTimeout(()=>{const g=document.querySelector('.goog-te-combo');if(g&&code!=='en'){g.value=code;g.dispatchEvent(new Event('change'))}},500);
+function translateLanguageCode(code){
+ if(code==='auto')code=(navigator.languages||[navigator.language||'en']).map(x=>x.toLowerCase().split('-')[0]).find(x=>translations[x])||'en';
+ return code==='zh'?'zh-CN':code;
+}
+function applyExternalTranslation(code,attempt=0){
+ const target=translateLanguageCode(code);
+ const combo=document.querySelector('.goog-te-combo');
+ if(combo){
+  if(combo.value!==target){combo.value=target;combo.dispatchEvent(new Event('change',{bubbles:true}))}
+  return;
  }
+ if(attempt<30)setTimeout(()=>applyExternalTranslation(code,attempt+1),300);
+}
+window.googleTranslateElementInit=function(){
+ if(!window.google?.translate?.TranslateElement)return;
+ new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,fr,es,hi,id,pt,ar,de,zh-CN,ja,sw,yo,ha,ig,bn',autoDisplay:false},'google_translate_element');
+ applyExternalTranslation(languageSelect?.value||'auto');
 };
 
 const regionCallingCodes={NG:'+234',US:'+1',CA:'+1',GB:'+44',IN:'+91',CM:'+237',ID:'+62',FR:'+33',ZA:'+27',KE:'+254',GH:'+233',ZM:'+260',CN:'+86',JP:'+81',DE:'+49',AE:'+971',AU:'+61',BR:'+55',RU:'+7',MX:'+52',ES:'+34'};
@@ -336,24 +346,17 @@ function showVantexPage(page){
  if(page==='Orders')loadOrdersPage();
  if(page==='Account')renderAccountPage();
 }
-document.querySelectorAll('[data-page]').forEach(button=>{
- button.style.pointerEvents='auto';button.onclick=()=>showVantexPage(button.dataset.page);
- button.addEventListener('click',event=>{
-  event.preventDefault();
-  const page=button.dataset.page;
-  if(page)showVantexPage(page);
- });
-});
-const bottomNavigation=document.querySelector('.bottom-nav');
-if(bottomNavigation){
- bottomNavigation.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-page]');
-  if(!button)return;
-  event.preventDefault();
-  event.stopPropagation();
-  showVantexPage(button.dataset.page);
- },true);
-}
+// Single delegated navigation handler: works for all five tabs and dynamically rendered controls.
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-page]');
+ if(!button)return;
+ const page=button.dataset.page;
+ if(!['Home','Shop','Orders','Cart','Account'].includes(page))return;
+ event.preventDefault();
+ event.stopPropagation();
+ showVantexPage(page);
+},true);
+
 
 let pendingReferralCode=new URLSearchParams(location.search).get('ref')||localStorage.getItem('vantex_pending_referral')||''; if(pendingReferralCode)localStorage.setItem('vantex_pending_referral',pendingReferralCode);
 async function applyPendingReferral(){if(!pendingReferralCode||!session)return;const {data,error}=await supabase.rpc('claim_referral_code',{p_code:pendingReferralCode});if(!error){localStorage.removeItem('vantex_pending_referral');pendingReferralCode='';if(data)toast('Referral link applied to your account.')}else console.warn('Referral attribution pending:',error.message)}
