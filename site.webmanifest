@@ -1,0 +1,17 @@
+{
+  "name": "VANTEX GLOBAL",
+  "short_name": "VANTEX",
+  "description": "A world of products. One simple shopping experience.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#082b25",
+  "theme_color": "#082b25",
+  "icons": [
+    {
+      "src": "/vantex-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
