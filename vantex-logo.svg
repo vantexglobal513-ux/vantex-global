@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+<title id="title">VANTEX GLOBAL</title><desc id="desc">Gold V symbol with orbital swoosh on a deep emerald rounded square, with VANTEX GLOBAL wordmark.</desc>
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a5"/><stop offset=".42" stop-color="#e8b83e"/><stop offset=".72" stop-color="#ffdc75"/><stop offset="1" stop-color="#b78319"/></linearGradient><radialGradient id="green" cx="45%" cy="30%" r="85%"><stop stop-color="#06452d"/><stop offset="1" stop-color="#002b1a"/></radialGradient></defs>
+<rect x="5" y="5" width="630" height="630" rx="112" fill="url(#green)" stroke="url(#gold)" stroke-width="5"/>
+<path d="M150 125h94l77 113 78-113h94L352 345h-63z" fill="url(#gold)" stroke="#f5d46a" stroke-width="3"/>
+<path d="M120 300c105 100 250 3 405-83-55 69-133 127-236 151-84 20-148 1-169-26z" fill="url(#gold)" stroke="#f8d66c" stroke-width="3"/>
+<path d="M283 349h74l-37 53z" fill="url(#gold)"/>
+<text x="320" y="475" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="5">VANTEX</text>
+<path d="M86 525h95m278 0h95" stroke="url(#gold)" stroke-width="4"/>
+<text x="320" y="540" text-anchor="middle" fill="url(#gold)" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="700" letter-spacing="17">GLOBAL</text>
+</svg>
