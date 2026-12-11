@@ -469,5 +469,6 @@ window.addEventListener('focus',async()=>{const {data}=await supabase.auth.getSe
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden){const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()}});
 renderCart();
 loadStore();
+const translateScript=document.createElement('script');translateScript.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';translateScript.async=true;document.head.appendChild(translateScript);
 </script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>\n</body></html>
+</body></html>
