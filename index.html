@@ -262,18 +262,47 @@ const animationMutationObserver=new MutationObserver(records=>{
 });
 animationMutationObserver.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
 function showVantexPage(page){
+ const allowed=['Home','Shop','Orders','Cart','Account'];
+ if(!allowed.includes(page)){console.error('VANTEX invalid page:',page);return}
  const target=document.getElementById('page'+page);
- if(!target){console.error('VANTEX page missing:',page);return}
- document.querySelectorAll('.app-page').forEach(el=>{el.classList.remove('active');el.style.display='none'});
- target.classList.add('active');target.style.display='block';
- prepareScrollAnimations(target);
- document.querySelectorAll('.bottom-nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
- window.scrollTo({top:0,behavior:'auto'});
- if(page==='Cart'&&typeof renderCart==='function')renderCart();
- if(page==='Orders'&&typeof loadOrdersPage==='function')loadOrdersPage();
- if(page==='Account'&&typeof renderAccountPage==='function')renderAccountPage();
+ if(!target){console.error('VANTEX page missing:',page);toast('This page is temporarily unavailable.',true);return}
+ document.querySelectorAll('.app-page').forEach(el=>{
+  const active=el===target;
+  el.classList.toggle('active',active);
+  el.style.display=active?'block':'none';
+  el.setAttribute('aria-hidden',String(!active));
+  if(active)el.querySelectorAll('.reveal-on-scroll').forEach(node=>node.classList.add('is-visible'));
+ });
+ target.style.display='block';
+ target.classList.add('active');
+ target.querySelectorAll('.reveal-on-scroll').forEach(node=>node.classList.add('is-visible'));
+ document.querySelectorAll('.bottom-nav-item').forEach(el=>{
+  const active=el.dataset.page===page;
+  el.classList.toggle('active',active);
+  el.setAttribute('aria-current',active?'page':'false');
+ });
+ window.scrollTo(0,0);
+ if(page==='Cart')renderCart();
+ if(page==='Orders')loadOrdersPage();
+ if(page==='Account')renderAccountPage();
 }
-document.querySelectorAll('[data-page]').forEach(button=>{button.addEventListener('click',event=>{event.preventDefault();const page=button.dataset.page;if(page)showVantexPage(page)})});
+document.querySelectorAll('[data-page]').forEach(button=>{
+ button.addEventListener('click',event=>{
+  event.preventDefault();
+  const page=button.dataset.page;
+  if(page)showVantexPage(page);
+ });
+});
+const bottomNavigation=document.querySelector('.bottom-nav');
+if(bottomNavigation){
+ bottomNavigation.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-page]');
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  showVantexPage(button.dataset.page);
+ },true);
+}
 
 let pendingReferralCode=new URLSearchParams(location.search).get('ref')||localStorage.getItem('vantex_pending_referral')||''; if(pendingReferralCode)localStorage.setItem('vantex_pending_referral',pendingReferralCode);
 async function applyPendingReferral(){if(!pendingReferralCode||!session)return;const {data,error}=await supabase.rpc('claim_referral_code',{p_code:pendingReferralCode});if(!error){localStorage.removeItem('vantex_pending_referral');pendingReferralCode='';if(data)toast('Referral link applied to your account.')}else console.warn('Referral attribution pending:',error.message)}
