@@ -120,6 +120,39 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .bottom-nav-item span{display:block!important;visibility:visible!important}
 .actions button[hidden]{display:none!important}
 
+
+/* Final mobile navigation layout: five equal, always-visible tabs. */
+.bottom-nav{
+ position:fixed!important;inset:auto 0 0 0!important;z-index:9999!important;
+ display:flex!important;flex-direction:row!important;align-items:stretch!important;
+ justify-content:space-around!important;gap:0!important;width:100%!important;
+ min-height:66px!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;
+ background:#fff!important;border-top:1px solid #dfe5df!important;
+ visibility:visible!important;opacity:1!important;transform:none!important;
+}
+.bottom-nav-item{
+ flex:1 1 20%!important;width:20%!important;min-width:0!important;max-width:20%!important;
+ min-height:52px!important;padding:4px 1px!important;margin:0!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:3px!important;white-space:nowrap!important;
+ visibility:visible!important;opacity:1!important;overflow:visible!important;
+ color:#46534d!important;background:transparent!important;border:0!important;
+ font-size:10px!important;line-height:1.2!important;
+}
+.bottom-nav-item .nav-symbol{display:block!important;font-size:19px!important;line-height:1.1!important}
+.bottom-nav-item>span:not(.nav-count){display:block!important}
+.bottom-nav-item.active{color:#082b25!important}
+.bottom-nav-item.active .nav-symbol{color:#c9a64d!important}
+.bottom-nav .nav-count{display:block!important}
+@media(max-width:620px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ .bottom-nav{min-height:68px!important}
+ .bottom-nav-item{font-size:9px!important}
+ .bottom-nav-item .nav-symbol{font-size:18px!important}
+ .actions #signInTop[hidden],.actions #createAccountTop[hidden],.actions #signOutTop[hidden]{display:none!important}
+}
+.actions #signInTop[hidden],.actions #createAccountTop[hidden],.actions #signOutTop[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -254,7 +287,7 @@ const marketFromPrices={
 'Stainless Steel Cookware Set':120000,'Travel Backpack':5360,'Ultrabook Laptop':420000,'Unisex Casual Hoodie':7500,'USB-C Fast Charger':8000,'Vantex Everyday Smartphone':140000,'Wireless Headphones':7198,'Wireless Keyboard and Mouse':2999,'Wireless Presentation Clicker':17500,'Yoga Mat and Blocks':4000
 };
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function updateAuthHeader(){const signedIn=!!session;$('signInTop').hidden=signedIn;$('createAccountTop').hidden=signedIn;$('signOutTop').hidden=!signedIn;}
+function updateAuthHeader(){const signedIn=!!(session&&session.user&&session.access_token);$('signInTop').hidden=signedIn;$('createAccountTop').hidden=signedIn;$('signOutTop').hidden=!signedIn;$('signInTop').setAttribute('aria-hidden',String(signedIn));$('createAccountTop').setAttribute('aria-hidden',String(signedIn));$('signOutTop').setAttribute('aria-hidden',String(!signedIn));}
 function toast(message,error=false){const el=$('toast');el.textContent=message;el.className='status '+(error?'error':'ok');setTimeout(()=>el.classList.add('hidden'),3200)}
 function open(id){$(id).classList.add('open')}function close(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
@@ -351,6 +384,8 @@ const {data:{session:initial},error:sessionError}=await supabase.auth.getSession
 if(sessionError)console.warn('Unable to restore sign-in state:',sessionError.message);
 session=initial||null;
 updateAuthHeader();
+window.addEventListener('focus',async()=>{const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden){const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()}});
 renderCart();
 loadStore();
 </script>
