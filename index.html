@@ -157,7 +157,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 </style>
 </head>
 <body>
-<div class="announcement"><span id="announcementText">A WORLD OF PRODUCTS · ONE SIMPLE SHOPPING EXPERIENCE</span><label class="language-picker"><span class="sr-only">Website language</span><select id="languageSelect" aria-label="Website language"><option value="auto">🌐 Auto language</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="pt">Português</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option><option value="sw">Kiswahili</option><option value="yo">Yorùbá</option><option value="ha">Hausa</option><option value="ig">Igbo</option><option value="bn">বাংলা</option></select></label></div>
+<div id="google_translate_element" style="position:absolute;left:-9999px;top:-9999px" aria-hidden="true"></div><div class="announcement"><span id="announcementText">A WORLD OF PRODUCTS · ONE SIMPLE SHOPPING EXPERIENCE</span><label class="language-picker"><span class="sr-only">Website language</span><select id="languageSelect" aria-label="Website language"><option value="auto">🌐 Auto language</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="pt">Português</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="zh">中文</option><option value="ja">日本語</option><option value="sw">Kiswahili</option><option value="yo">Yorùbá</option><option value="ha">Hausa</option><option value="ig">Igbo</option><option value="bn">বাংলা</option></select></label></div>
 <header>
 <a class="logo" href="#" aria-label="VANTEX GLOBAL home"><img src="/vantex-logo.svg" alt=""><span class="logo-name">VANTEX<small>GLOBAL</small></span></a>
 <nav><a href="#shop">Shop</a><a href="#about">About us</a><a href="#contact">Contact</a></nav>
@@ -264,7 +264,29 @@ function applyLanguage(code){
  const explore=document.querySelector('.hero .btn');if(explore)explore.childNodes[0].textContent=t.explore+' ';
  localStorage.setItem('vantex_language',code);
 }
-const languageSelect=$('languageSelect');if(languageSelect){languageSelect.value=localStorage.getItem('vantex_language')||'auto';applyLanguage(languageSelect.value);languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value))}
+const languageSelect=$('languageSelect');
+function persistLanguage(code){
+ localStorage.setItem('vantex_language',code);
+ if(session?.user?.id)supabase.from('profiles').update({preferred_language:code}).eq('id',session.user.id).then(({error})=>{if(error)console.warn('Language preference was not saved:',error.message)});
+}
+if(languageSelect){
+ languageSelect.value=localStorage.getItem('vantex_language')||'auto';
+ applyLanguage(languageSelect.value);
+ languageSelect.addEventListener('change',()=>{
+  applyLanguage(languageSelect.value);persistLanguage(languageSelect.value);
+  const target=languageSelect.value==='auto'?(navigator.language||'en').split('-')[0]:languageSelect.value;
+  const googleSelect=document.querySelector('.goog-te-combo');
+  if(googleSelect){googleSelect.value=target;googleSelect.dispatchEvent(new Event('change'))}
+ });
+}
+window.googleTranslateElementInit=function(){
+ if(window.google?.translate?.TranslateElement){
+  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,fr,es,hi,id,pt,ar,de,zh-CN,ja,sw,yo,ha,ig,bn',autoDisplay:false},'google_translate_element');
+  const code=(languageSelect?.value==='auto'?(navigator.language||'en').split('-')[0]:languageSelect?.value)||'en';
+  setTimeout(()=>{const g=document.querySelector('.goog-te-combo');if(g&&code!=='en'){g.value=code;g.dispatchEvent(new Event('change'))}},500);
+ }
+};
+
 const regionCallingCodes={NG:'+234',US:'+1',CA:'+1',GB:'+44',IN:'+91',CM:'+237',ID:'+62',FR:'+33',ZA:'+27',KE:'+254',GH:'+233',ZM:'+260',CN:'+86',JP:'+81',DE:'+49',AE:'+971',AU:'+61',BR:'+55',RU:'+7',MX:'+52',ES:'+34'};
 const detectedRegion=(navigator.languages||[navigator.language||'en-NG']).map(x=>(x.split('-')[1]||'').toUpperCase()).find(x=>regionCallingCodes[x]);
 if(detectedRegion&&$('phoneCode'))$('phoneCode').value=regionCallingCodes[detectedRegion];
@@ -315,6 +337,7 @@ function showVantexPage(page){
  if(page==='Account')renderAccountPage();
 }
 document.querySelectorAll('[data-page]').forEach(button=>{
+ button.style.pointerEvents='auto';button.onclick=()=>showVantexPage(button.dataset.page);
  button.addEventListener('click',event=>{
   event.preventDefault();
   const page=button.dataset.page;
@@ -404,11 +427,11 @@ async function renderAccountPage(){
  '<p class="muted" style="margin-top:16px">Commissions are credited only when a payment record is marked paid/successful by the trusted payment process. Refunds and chargebacks reverse unpaid commissions. VANTEX checkout and automatic bank payouts are not yet connected.</p></div>'+
  '<button class="btn outline" id="signOutPage" style="margin-top:22px">Sign out</button>';
  if(p?.preferred_currency)$('profileCurrency').value=p.preferred_currency;
- $('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};
+ $('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en',updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};
  $('copyReferralLink').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);toast('Referral link copied.')}catch(e){$('referralLink').select();toast('Select and copy your referral link.',true)}};
  $('saveReferralBank').onclick=async()=>{const payload={user_id:session.user.id,account_name:$('refBankName').value.trim(),bank_name:$('refBank').value.trim(),account_number:$('refAccount').value.trim(),updated_at:new Date().toISOString()};if(!payload.account_name||!payload.bank_name||!/^\d{8,20}$/.test(payload.account_number)){toast('Enter a valid account name, bank and account number.',true);return}const {error}=await supabase.from('referral_bank_accounts').upsert(payload);if(error)toast(error.message,true);else toast('Bank details saved securely to your account.')};
  $('requestReferralWithdrawal').onclick=async()=>{const amount=Number($('refWithdrawAmount').value);if(!amount||amount<=0){toast('Enter a valid withdrawal amount.',true);return}const {error}=await supabase.rpc('request_referral_withdrawal',{p_amount_usd:amount});if(error)toast(error.message,true);else{toast('Withdrawal request submitted.');renderAccountPage()}};
- $('signOutPage').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message,true);else{session=null;renderAccountPage();toast('You have signed out.')}};
+ $('signOutPage').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message,true);else{session=null;updateAuthHeader();renderAccountPage();toast('You have signed out.')}};
 }
 
 $('cartBtn').onclick=()=>navigatePage('Cart');
@@ -435,15 +458,16 @@ async function loadStore(){const [c,p,fx]=await Promise.all([supabase.from('cate
 $('search').addEventListener('input',renderProducts);$('sortProducts').addEventListener('change',renderProducts);
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='signup'?'Create your account':'Welcome back';$('authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('nameField').classList.toggle('hidden',mode!=='signup');$('phoneField').classList.toggle('hidden',mode!=='signup');$('authSwitch').innerHTML=mode==='signup'?'Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a>':'New to VANTEX? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Create account</a>';document.getElementById('switchAuth').onclick=e=>{e.preventDefault();setAuthMode(mode==='signup'?'signin':'signup')}}
 
-$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;button.textContent='Please wait…';$('authMessage').classList.add('hidden');try{const email=$('email').value.trim(),password=$('password').value,name=$('fullName').value.trim(),phone=($('phoneCode').value+($('phoneLocal').value||'').replace(/^0+/,''));if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});if(error)throw error;if(data.session){session=data.session;updateAuthHeader();await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,preferred_currency:'NGN'});await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount()}else{$('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';$('authMessage').className='status ok'}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;updateAuthHeader();await applyPendingReferral();close('authOverlay');toast('You are signed in.');showAccount()}}catch(err){$('authMessage').textContent=err.message||'Unable to complete sign in.';$('authMessage').className='status error'}finally{button.disabled=false;button.textContent=authMode==='signup'?'Create account':'Sign in'}};
+$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;button.textContent='Please wait…';$('authMessage').classList.add('hidden');try{const email=$('email').value.trim(),password=$('password').value,name=$('fullName').value.trim(),phone=($('phoneCode').value+($('phoneLocal').value||'').replace(/^0+/,''));if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});if(error)throw error;if(data.session){session=data.session;updateAuthHeader();await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:'NGN',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount()}else{$('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';$('authMessage').className='status ok'}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;updateAuthHeader();await applyPendingReferral();close('authOverlay');toast('You are signed in.');showAccount()}}catch(err){$('authMessage').textContent=err.message||'Unable to complete sign in.';$('authMessage').className='status error'}finally{button.disabled=false;button.textContent=authMode==='signup'?'Create account':'Sign in'}};
 supabase.auth.onAuthStateChange((_event,s)=>{session=s;updateAuthHeader();if(s){applyPendingReferral();if($('pageAccount').classList.contains('active'))renderAccountPage();if($('pageOrders').classList.contains('active'))loadOrdersPage();}});
 const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
 if(sessionError)console.warn('Unable to restore sign-in state:',sessionError.message);
 session=initial||null;
+if(session?.user?.id){const {data:languageProfile}=await supabase.from('profiles').select('preferred_language').eq('id',session.user.id).maybeSingle();if(languageProfile?.preferred_language&&languageSelect){languageSelect.value=languageProfile.preferred_language;applyLanguage(languageSelect.value)}}
 updateAuthHeader();
 window.addEventListener('focus',async()=>{const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden){const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()}});
 renderCart();
 loadStore();
 </script>
-</body></html>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>\n</body></html>
