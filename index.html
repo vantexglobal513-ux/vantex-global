@@ -113,6 +113,13 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .app-page.active .products .product:nth-child(3n){animation-delay:.1s}
 @media(prefers-reduced-motion:reduce){.app-page.active,.app-page.active *{animation:none!important;transition:none!important}}
 
+
+/* Navigation visibility and tap-target hardening */
+.bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.bottom-nav-item{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important}
+.bottom-nav-item span{display:block!important;visibility:visible!important}
+.actions button[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -233,7 +240,7 @@ function showVantexPage(page){
  if(page==='Orders'&&typeof loadOrdersPage==='function')loadOrdersPage();
  if(page==='Account'&&typeof renderAccountPage==='function')renderAccountPage();
 }
-document.addEventListener('click',event=>{const button=event.target.closest('[data-page]');if(!button)return;event.preventDefault();showVantexPage(button.dataset.page)});
+document.querySelectorAll('[data-page]').forEach(button=>{button.addEventListener('click',event=>{event.preventDefault();const page=button.dataset.page;if(page)showVantexPage(page)})});
 
 let pendingReferralCode=new URLSearchParams(location.search).get('ref')||localStorage.getItem('vantex_pending_referral')||''; if(pendingReferralCode)localStorage.setItem('vantex_pending_referral',pendingReferralCode);
 async function applyPendingReferral(){if(!pendingReferralCode||!session)return;const {data,error}=await supabase.rpc('claim_referral_code',{p_code:pendingReferralCode});if(!error){localStorage.removeItem('vantex_pending_referral');pendingReferralCode='';if(data)toast('Referral link applied to your account.')}else console.warn('Referral attribution pending:',error.message)}
@@ -339,8 +346,12 @@ $('search').addEventListener('input',renderProducts);$('sortProducts').addEventL
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='signup'?'Create your account':'Welcome back';$('authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('nameField').classList.toggle('hidden',mode!=='signup');$('authSwitch').innerHTML=mode==='signup'?'Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a>':'New to VANTEX? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Create account</a>';document.getElementById('switchAuth').onclick=e=>{e.preventDefault();setAuthMode(mode==='signup'?'signin':'signup')}}
 
 $('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;button.textContent='Please wait…';$('authMessage').classList.add('hidden');try{const email=$('email').value.trim(),password=$('password').value,name=$('fullName').value.trim();if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;if(data.session){session=data.session;await supabase.from('profiles').upsert({id:data.user.id,full_name:name,preferred_currency:'NGN'});await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount()}else{$('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';$('authMessage').className='status ok'}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;await applyPendingReferral();close('authOverlay');toast('You are signed in.');showAccount()}}catch(err){$('authMessage').textContent=err.message||'Unable to complete sign in.';$('authMessage').className='status error'}finally{button.disabled=false;button.textContent=authMode==='signup'?'Create account':'Sign in'}};
-supabase.auth.onAuthStateChange((_event,s)=>{session=s;updateAuthHeader();if(s)applyPendingReferral();});
-const {data:{session:initial}}=await supabase.auth.getSession();session=initial;updateAuthHeader();
-renderCart();loadStore();
+supabase.auth.onAuthStateChange((_event,s)=>{session=s;updateAuthHeader();if(s){applyPendingReferral();if($('pageAccount').classList.contains('active'))renderAccountPage();if($('pageOrders').classList.contains('active'))loadOrdersPage();}});
+const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
+if(sessionError)console.warn('Unable to restore sign-in state:',sessionError.message);
+session=initial||null;
+updateAuthHeader();
+renderCart();
+loadStore();
 </script>
 </body></html>
