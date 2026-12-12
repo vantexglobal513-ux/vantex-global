@@ -282,7 +282,7 @@ body{background:#fff;color:var(--ink)}
 <div class="bottom-nav" aria-label="Main navigation"><button type="button" class="bottom-nav-item active" id="bottomHome" data-page="Home"><span class="nav-symbol">⌂</span><span>Home</span></button><button type="button" class="bottom-nav-item" id="bottomOrders" data-page="Orders"><span class="nav-symbol">▤</span><span>Order</span></button><button type="button" class="bottom-nav-item" id="bottomTeams" data-page="Teams"><span class="nav-symbol">♧</span><span>Teams</span></button><button type="button" class="bottom-nav-item" id="bottomMine" data-page="Account"><span class="nav-symbol">♙</span><span>Mine</span></button></div>
 <div class="overlay" id="authOverlay"><div class="modal"><div class="modal-head"><h2 id="authTitle">Welcome back</h2><button class="close" data-close="authOverlay">×</button></div>
 <div id="authMessage" class="status hidden"></div>
-<form id="authForm" onsubmit="event.preventDefault();"><label class="field" id="nameField"><span>Full name</span><input id="fullName" autocomplete="name" placeholder="Your full name"></label><label class="field" id="phoneField"><span>Phone number</span><div class="phone-row"><select id="phoneCode" aria-label="Country calling code"><option value="+234" selected>🇳🇬 +234 Nigeria</option><option value="+1">🇺🇸 +1 United States / Canada</option><option value="+44">🇬🇧 +44 United Kingdom</option><option value="+91">🇮🇳 +91 India</option><option value="+237">🇨🇲 +237 Cameroon</option><option value="+62">🇮🇩 +62 Indonesia</option><option value="+33">🇫🇷 +33 France</option><option value="+27">🇿🇦 +27 South Africa</option><option value="+254">🇰🇪 +254 Kenya</option><option value="+233">🇬🇭 +233 Ghana</option><option value="+260">🇿🇲 +260 Zambia</option><option value="+86">🇨🇳 +86 China</option><option value="+81">🇯🇵 +81 Japan</option><option value="+49">🇩🇪 +49 Germany</option><option value="+971">🇦🇪 +971 UAE</option><option value="+61">🇦🇺 +61 Australia</option><option value="+55">🇧🇷 +55 Brazil</option><option value="+7">🇷🇺 +7 Russia</option><option value="+52">🇲🇽 +52 Mexico</option><option value="+34">🇪🇸 +34 Spain</option></select><input id="phoneLocal" type="tel" autocomplete="tel-national" placeholder="Phone number"></div></label><label class="field" id="emailField"><span>Email address</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field"><span>Password</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><button type="submit" class="btn dark" id="authSubmit" style="width:100%">Create account</button></form>
+<form id="authForm"><label class="field" id="nameField"><span>Full name</span><input id="fullName" autocomplete="name" placeholder="Your full name"></label><label class="field" id="phoneField"><span>Phone number</span><div class="phone-row"><select id="phoneCode" aria-label="Country calling code"><option value="+234" selected>🇳🇬 +234 Nigeria</option><option value="+1">🇺🇸 +1 United States / Canada</option><option value="+44">🇬🇧 +44 United Kingdom</option><option value="+91">🇮🇳 +91 India</option><option value="+237">🇨🇲 +237 Cameroon</option><option value="+62">🇮🇩 +62 Indonesia</option><option value="+33">🇫🇷 +33 France</option><option value="+27">🇿🇦 +27 South Africa</option><option value="+254">🇰🇪 +254 Kenya</option><option value="+233">🇬🇭 +233 Ghana</option><option value="+260">🇿🇲 +260 Zambia</option><option value="+86">🇨🇳 +86 China</option><option value="+81">🇯🇵 +81 Japan</option><option value="+49">🇩🇪 +49 Germany</option><option value="+971">🇦🇪 +971 UAE</option><option value="+61">🇦🇺 +61 Australia</option><option value="+55">🇧🇷 +55 Brazil</option><option value="+7">🇷🇺 +7 Russia</option><option value="+52">🇲🇽 +52 Mexico</option><option value="+34">🇪🇸 +34 Spain</option></select><input id="phoneLocal" type="tel" autocomplete="tel-national" placeholder="Phone number"></div></label><label class="field" id="emailField"><span>Email address</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field"><span>Password</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><button type="submit" class="btn dark" id="authSubmit" style="width:100%">Create account</button></form>
 <p class="muted" id="authSwitch">Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a></p>
 <p class="muted">By creating an account, you agree to use VANTEX GLOBAL for legitimate shopping and account activity.</p></div></div>
 
@@ -637,7 +637,7 @@ function setAuthMode(mode){
 $('authForm').onsubmit=async e=>{
  e.preventDefault();
  const button=$('authSubmit');
- button.disabled=true;button.textContent='Please wait…';
+ button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Signing in…';
  $('authMessage').classList.add('hidden');
  try{
   const email=$('email').value.trim().toLowerCase();
@@ -663,7 +663,15 @@ $('authForm').onsubmit=async e=>{
     $('authMessage').className='status ok';
    }
   }else{
-   const {data,error}=await supabase.auth.signInWithPassword({email,password});
+   // Bound the wait so a stalled mobile auth request cannot leave the sign-in
+   // button disabled indefinitely. The existing account is never modified here.
+   const signInRequest=supabase.auth.signInWithPassword({email,password});
+   let signInTimer;
+   const signInResult=await Promise.race([
+    signInRequest,
+    new Promise((_,reject)=>{signInTimer=setTimeout(()=>reject(new Error('Sign-in is taking too long. Check your connection, refresh VANTEX and try again. Your account has not been changed.')),15000)})
+   ]).finally(()=>clearTimeout(signInTimer));
+   const {data,error}=signInResult;
    if(error){
     if(error.message==='Invalid login credentials')throw new Error('The email or password does not match this account. Your account is still saved. Check your details or use Forgot password.');
     throw error;
@@ -684,6 +692,7 @@ $('authForm').onsubmit=async e=>{
   $('authMessage').className='status error';
  }finally{
   button.disabled=false;
+  button.removeAttribute('aria-busy');
   button.textContent=authMode==='signup'?'Create account':authMode==='reset'?'Update password':'Sign in';
  }
 };
