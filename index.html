@@ -295,7 +295,16 @@ body{background:#fff;color:var(--ink)}
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://czurnmeviqqdefrwgzom.supabase.co';
 const SUPABASE_KEY='sb_publishable_lO-bhIrM5bIl7fGLdwBt3A_uzxFBMcF';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+// Use the browser's persistent session storage and Supabase-managed refresh flow
+// consistently across iOS Safari, Android browsers and desktop browsers.
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
+ auth:{
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true,
+  flowType:'implicit'
+ }
+});
 const $=id=>document.getElementById(id);
 const translations={
 en:{announcement:'YOUR ACCOUNT · YOUR PRODUCTS · YOUR ACTIVITY',home:'Home',shop:'Shop',orders:'Order',cart:'Cart',account:'Account',login:'Log in',signup:'Create account',logout:'Log out',explore:'Explore products',welcome:'WELCOME TO VANTEX GLOBAL',headline:'Build your future. Explore new opportunities.',intro:'Discover VANTEX products, manage your account and follow your activity through one clear, easy-to-use platform.'},
@@ -702,10 +711,18 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   },0);
  }
 });
-const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
-if(sessionError)console.warn('Unable to restore sign-in state:',sessionError.message);
-session=initial||null;
-if(session?.user?.id){const {data:languageProfile}=await supabase.from('profiles').select('preferred_language').eq('id',session.user.id).maybeSingle();if(languageProfile?.preferred_language&&languageSelect){languageSelect.value=languageProfile.preferred_language;applyLanguage(languageSelect.value)}}
+try{
+ const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError)throw sessionError;
+ session=initial||null;
+ if(session?.user?.id){
+  const {data:languageProfile}=await supabase.from('profiles').select('preferred_language').eq('id',session.user.id).maybeSingle();
+  if(languageProfile?.preferred_language&&languageSelect){languageSelect.value=languageProfile.preferred_language;applyLanguage(languageSelect.value)}
+ }
+}catch(restoreError){
+ console.warn('VANTEX could not restore the saved session on startup:',restoreError);
+ session=null;
+}
 updateAuthHeader();
 // Supabase's auth client manages token refresh and emits onAuthStateChange.
 // Avoid parallel getSession() calls on focus/visibility: on mobile Safari these
