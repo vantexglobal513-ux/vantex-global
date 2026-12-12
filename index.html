@@ -442,6 +442,7 @@ async function applyPendingReferral(){if(!pendingReferralCode||!session)return;c
 let session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup', usdToNgn=1393.67;
 const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n)*usdToNgn);
 const marketFromPrices={
+'Everyday Notebook and Pen Set':2000,
 'Adjustable Dumbbell Pair':25000,'Automatic Coffee Maker':33500,'Baby Care Gift Bundle':15500,'Baby Stroller':252500,'Bed Linen Set':6999,'Camping Tent for Two':45000,'Car Care Cleaning Kit':12765,'Car Dash Camera':25073,'Car Phone Holder':5995,'Ceramic Dinnerware Set':25000,
 'Classic Leather Loafers':9705,'Classic Wristwatch':4474,'Cordless Vacuum Cleaner':5690,'Daily Skincare Moisturizer':7500,'Digital Air Fryer':26999,'Electric Hair Styling Brush':15000,'Ergonomic Office Chair':70000,'Everyday Sneakers':8744,'Executive Desk Organizer':6500,'Fitness Training Set':25000,
 'Hard Shell Travel Suitcase':35000,'Insulated Travel Bottle':8000,'Kids Learning Toy Set':15000,'Leather Crossbody Bag':5360,'Mirrorless Digital Camera':850000,'Modern Table Lamp':5960,'Perfume Gift Set':4284,'Portable Bluetooth Speaker':4290,'Portable HD Projector':23900,'Portable Jump Starter':37000,
