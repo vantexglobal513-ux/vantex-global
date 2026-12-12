@@ -272,6 +272,52 @@ body{background:#fff;color:var(--ink)}
 .product-info p{min-height:42px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .product-placeholder{color:#64736a;font-size:12px;letter-spacing:.04em}
 
+
+/* VANTEX dimensional mobile navigation: tactile raised 3D tabs */
+.bottom-nav{
+ background:linear-gradient(180deg,#ffffff 0%,#f3f6f2 100%)!important;
+ border-top:1px solid rgba(255,255,255,.95)!important;
+ box-shadow:0 -8px 24px rgba(7,45,34,.12),0 -2px 5px rgba(7,45,34,.06),inset 0 1px 0 #fff!important;
+ perspective:700px;
+}
+.bottom-nav-item{
+ position:relative!important;
+ margin:5px 3px 7px!important;
+ min-height:53px!important;
+ border:1px solid #e0e8e1!important;
+ border-radius:13px!important;
+ background:linear-gradient(180deg,#ffffff 0%,#edf2ed 100%)!important;
+ color:#52665b!important;
+ box-shadow:0 4px 0 #d5dfd6,0 6px 11px rgba(8,48,36,.10),inset 0 1px 0 #fff!important;
+ transform:translateY(-2px);
+ transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease!important;
+ -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav-item .nav-symbol{
+ font-size:20px!important;
+ text-shadow:0 1px 0 #fff,0 2px 2px rgba(8,48,36,.12);
+}
+.bottom-nav-item.active{
+ color:#fff!important;
+ border-color:#0b4535!important;
+ background:linear-gradient(155deg,#17634b 0%,#073b2e 68%,#052d24 100%)!important;
+ box-shadow:0 4px 0 #03271f,0 7px 14px rgba(4,48,35,.28),inset 0 1px 0 rgba(255,255,255,.24)!important;
+ transform:translateY(-5px);
+}
+.bottom-nav-item.active .nav-symbol{color:#f0d58b!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.bottom-nav-item:active{
+ transform:translateY(1px)!important;
+ box-shadow:0 1px 0 #cbd7cc,0 2px 4px rgba(8,48,36,.10),inset 0 2px 4px rgba(8,48,36,.10)!important;
+}
+.bottom-nav-item.active:active{box-shadow:0 1px 0 #03271f,inset 0 2px 5px rgba(0,0,0,.2)!important}
+@media(hover:hover){
+ .bottom-nav-item:not(.active):hover{transform:translateY(-4px);box-shadow:0 5px 0 #d5dfd6,0 9px 15px rgba(8,48,36,.13),inset 0 1px 0 #fff!important}
+}
+@media(prefers-reduced-motion:reduce){.bottom-nav-item{transition:none!important}}
+/* Gentle depth on product tiles without making mobile scrolling jumpy */
+.product{box-shadow:0 5px 0 #e5ebe5,0 9px 20px rgba(7,59,46,.08)!important;transition:box-shadow .2s ease,transform .2s ease!important}
+@media(hover:hover){.product:hover{transform:translateY(-3px);box-shadow:0 7px 0 #dce5dc,0 14px 25px rgba(7,59,46,.13)!important}}
+
 </style>
 </head>
 <body>
