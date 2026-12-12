@@ -314,9 +314,7 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
   persistSession:true,
   autoRefreshToken:true,
   detectSessionInUrl:true,
-  flowType:'pkce',
-  storageKey:'vantex-global-auth-v2',
-  storage:window.localStorage
+  flowType:'implicit'
  }
 });
 const $=id=>document.getElementById(id);
