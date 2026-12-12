@@ -228,7 +228,7 @@ const SUPABASE_KEY='sb_publishable_lO-bhIrM5bIl7fGLdwBt3A_uzxFBMcF';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const translations={
-en:{announcement:'A WORLD OF PRODUCTS · ONE SIMPLE SHOPPING EXPERIENCE',home:'Home',shop:'Shop',orders:'Orders',cart:'Cart',account:'Account',login:'Log in',signup:'Create account',logout:'Log out',explore:'Explore the shop',welcome:'WELCOME TO VANTEX GLOBAL',headline:'Discover more. Shop beyond borders.',intro:'Explore a growing range of products with clear information, thoughtful service and a customer-first shopping experience.'},
+en:{announcement:'A WORLD OF PRODUCTS · ONE SIMPLE SHOPPING EXPERIENCE',home:'Home',shop:'Shop',orders:'Orders',cart:'Cart',account:'Account',login:'Log in',signup:'Create account',logout:'Log out',explore:'Explore products',welcome:'WELCOME TO VANTEX GLOBAL',headline:'Build your future. Explore new opportunities.',intro:'Discover VANTEX products, manage your account and follow your activity through one clear, easy-to-use platform.'},
 fr:{announcement:'UN MONDE DE PRODUITS · UNE EXPÉRIENCE D’ACHAT SIMPLE',home:'Accueil',shop:'Boutique',orders:'Commandes',cart:'Panier',account:'Compte',login:'Connexion',signup:'Créer un compte',logout:'Déconnexion',explore:'Explorer la boutique',welcome:'BIENVENUE CHEZ VANTEX GLOBAL',headline:'Découvrez davantage. Achetez sans frontières.',intro:'Découvrez une gamme croissante de produits avec des informations claires et un service pensé pour vous.'},
 es:{announcement:'UN MUNDO DE PRODUCTOS · UNA EXPERIENCIA DE COMPRA SENCILLA',home:'Inicio',shop:'Tienda',orders:'Pedidos',cart:'Carrito',account:'Cuenta',login:'Iniciar sesión',signup:'Crear cuenta',logout:'Cerrar sesión',explore:'Explorar la tienda',welcome:'BIENVENIDO A VANTEX GLOBAL',headline:'Descubre más. Compra sin fronteras.',intro:'Explora una amplia gama de productos con información clara y un servicio centrado en el cliente.'},
 hi:{announcement:'उत्पादों की दुनिया · खरीदारी का सरल अनुभव',home:'होम',shop:'दुकान',orders:'ऑर्डर',cart:'कार्ट',account:'खाता',login:'लॉग इन',signup:'खाता बनाएं',logout:'लॉग आउट',explore:'दुकान देखें',welcome:'VANTEX GLOBAL में आपका स्वागत है',headline:'और जानें। सीमाओं से परे खरीदारी करें।',intro:'स्पष्ट जानकारी और ग्राहक-केंद्रित सेवा के साथ उत्पादों की विस्तृत श्रृंखला देखें।'},
@@ -307,7 +307,7 @@ const animationMutationObserver=new MutationObserver(records=>{
 });
 animationMutationObserver.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
 function showVantexPage(page){
- const allowed=['Home','Shop','Orders','Cart','Account'];
+ const allowed=['Home','Shop','Orders','Cart','Account','Teams'];
  if(!allowed.includes(page)){console.error('VANTEX invalid page:',page);return}
  const target=document.getElementById('page'+page);
  if(!target){console.error('VANTEX page missing:',page);toast('This page is temporarily unavailable.',true);return}
@@ -329,6 +329,7 @@ function showVantexPage(page){
  window.scrollTo(0,0);
  if(page==='Cart')renderCart();
  if(page==='Orders')loadOrdersPage();
+ if(page==='Teams')loadTeamsPage();
  if(page==='Account')renderAccountPage();
 }
 // Single delegated navigation handler: works for all five tabs and dynamically rendered controls.
@@ -336,7 +337,7 @@ document.addEventListener('click',event=>{
  const button=event.target.closest('[data-page]');
  if(!button)return;
  const page=button.dataset.page;
- if(!['Home','Shop','Orders','Cart','Account'].includes(page))return;
+ if(!['Home','Shop','Orders','Cart','Account','Teams'].includes(page))return;
  event.preventDefault();
  event.stopPropagation();
  showVantexPage(page);
@@ -364,7 +365,18 @@ function renderCart(){ $('cartCount').textContent=cart.reduce((n,x)=>n+x.qty,0);
 host.innerHTML=cart.map((x,i)=>'<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+money(x.price)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'<br><button data-remove="'+i+'">Remove</button></span></div>').join('')+'<div class="cart-line"><b>Subtotal</b><b>'+money(cart.reduce((n,x)=>n+x.price*x.qty,0))+'</b></div><div class="status">Online checkout is being connected. No payment has been taken.</div><button class="btn outline page-action" id="continueShopping">Continue shopping</button>';
 host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});$('continueShopping').onclick=()=>navigatePage('Shop')}
 function navigatePage(name){showVantexPage(name)}
-async function loadOrdersPage(){const host=$('ordersPageContent');if(!session){host.innerHTML='<div class="page-empty"><h3>Log in to view your orders</h3><p>Your order history and transaction updates are private to your account.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}host.innerHTML='<p class="muted">Loading your orders…</p>';const {data,error}=await supabase.from('orders').select('id,order_number,status,total_usd,currency_code,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30);if(error){host.innerHTML='<p class="muted">We could not load your orders right now. Please try again later.</p>';return}host.innerHTML=data?.length?data.map(o=>'<div class="order-line"><span><b>'+safe(o.order_number||'Order')+'</b><br>'+new Date(o.created_at).toLocaleDateString()+' · '+safe(o.status)+'</span><b>'+safe(o.currency_code||'USD')+' '+Number(o.total_usd||0).toFixed(2)+'</b></div>').join(''):'<div class="page-empty"><h3>No orders yet</h3><p>When you place an order, its status and transaction details will appear here.</p><button class="btn dark page-action" id="ordersShop">Explore shop</button></div>';if($('ordersShop'))$('ordersShop').onclick=()=>navigatePage('Shop')}
+async function loadOrdersPage(){
+ const host=$('ordersPageContent');
+ if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your activity</h3><p>Your confirmed product purchases and maturity records will be shown here once the investment order system is connected.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
+ host.innerHTML='<div class="page-empty"><h3>Investment order records are being prepared</h3><p>Your confirmed product purchases, 24-hour earnings records and 15-day maturity information will appear here after the investment records are connected. No payment or payout has been activated.</p></div>';
+}
+async function loadTeamsPage(){
+ const host=$('teamsPageContent');
+ if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your team</h3><p>Referral sharing is unlocked only after an eligible product purchase has been confirmed.</p><button class="btn dark page-action" id="teamsLogin">Log in</button></div>';$('teamsLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
+ const {data,error}=await supabase.rpc('is_referral_eligible');
+ if(error){host.innerHTML='<div class="page-empty">We could not verify referral eligibility. Please try again later.</div>';return}
+ host.innerHTML=data?'<div class="page-empty"><h3>Your referral tools are available in Mine</h3><p>Open Mine to view your referral link and eligible sharing information.</p><button class="btn dark page-action" data-page="Account">Open Mine</button></div>':'<div class="page-empty"><h3>Referral sharing is not unlocked yet</h3><p>Complete an eligible product purchase and wait for its confirmation before sharing your personal referral link.</p></div>';
+}
 async function renderAccountPage(){
  const host=$('accountPageContent');
  if(!session){
@@ -409,8 +421,8 @@ async function renderAccountPage(){
  '<label class="field"><span>Account number</span><input id="refAccount" inputmode="numeric" maxlength="20" autocomplete="off" value="'+safe(bank?.account_number||'')+'" placeholder="Bank account number"></label>'+
  '<button class="btn outline" id="saveReferralBank">Save bank details</button>'+
  '<h3 style="font:600 18px Playfair Display;color:var(--forest);margin:24px 0 8px">Request a withdrawal</h3>'+
- '<p class="muted">You can submit a withdrawal request from your available balance. Requests are reviewed and paid manually until a secure payout provider is connected.</p>'+
- '<label class="field"><span>Amount (USD)</span><input id="refWithdrawAmount" type="number" min="0.01" step="0.01" max="'+earned.toFixed(2)+'" placeholder="Available: US$ '+earned.toFixed(2)+'"></label><button class="btn dark" id="requestReferralWithdrawal">Submit withdrawal request</button>'+
+ '<p class="muted">Withdrawal requests and actual payouts remain inactive until funding, payout-provider and regulatory requirements have been verified.</p>'+
+ '<label class="field"><span>Amount (USD)</span><input id="refWithdrawAmount" type="number" min="0.01" step="0.01" max="'+earned.toFixed(2)+'" placeholder="Available: US$ '+earned.toFixed(2)+'"></label><button class="btn dark" id="requestReferralWithdrawal" disabled>Withdrawals temporarily inactive</button>'+
  ((withdrawals||[]).length?'<h3 style="font:600 18px Playfair Display;color:var(--forest);margin:24px 0 8px">Withdrawal history</h3>' +(withdrawals||[]).map(w=>'<div class="order-line"><span><b>Withdrawal request</b><br>'+new Date(w.created_at).toLocaleDateString()+' · '+statusLabel(w.status)+'</span><span>US$ '+Number(w.amount_usd).toFixed(2)+'</span></div>').join(''):'')+
  '<p class="muted" style="margin-top:16px">Commissions are credited only when a payment record is marked paid/successful by the trusted payment process. Refunds and chargebacks reverse unpaid commissions. VANTEX checkout and automatic bank payouts are not yet connected.</p></div>'+
  '<button class="btn outline" id="signOutPage" style="margin-top:22px">Sign out</button>';
@@ -418,10 +430,31 @@ async function renderAccountPage(){
  $('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en',updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};
  $('copyReferralLink').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);toast('Referral link copied.')}catch(e){$('referralLink').select();toast('Select and copy your referral link.',true)}};
  $('saveReferralBank').onclick=async()=>{const payload={user_id:session.user.id,account_name:$('refBankName').value.trim(),bank_name:$('refBank').value.trim(),account_number:$('refAccount').value.trim(),updated_at:new Date().toISOString()};if(!payload.account_name||!payload.bank_name||!/^\d{8,20}$/.test(payload.account_number)){toast('Enter a valid account name, bank and account number.',true);return}const {error}=await supabase.from('referral_bank_accounts').upsert(payload);if(error)toast(error.message,true);else toast('Bank details saved securely to your account.')};
- $('requestReferralWithdrawal').onclick=async()=>{const amount=Number($('refWithdrawAmount').value);if(!amount||amount<=0){toast('Enter a valid withdrawal amount.',true);return}const {error}=await supabase.rpc('request_referral_withdrawal',{p_amount_usd:amount});if(error)toast(error.message,true);else{toast('Withdrawal request submitted.');renderAccountPage()}};
+ $('requestReferralWithdrawal').onclick=()=>toast('Withdrawals are not active yet.',true);
  $('signOutPage').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message,true);else{session=null;updateAuthHeader();renderAccountPage();toast('You have signed out.')}};
 }
 
+document.addEventListener('click',event=>{
+ const action=event.target.closest('[data-vantex-action]');
+ if(!action)return;
+ const name=action.dataset.vantexAction;
+ if(name==='signup'){setAuthMode('signup');$('authMessage').classList.add('hidden');open('authOverlay')}
+ else if(name==='help')open('helpOverlay');
+ else if(name==='topup')toast('Top Up is not active until the payment gateway and funding checks are completed.',true);
+ else if(name==='withdraw')toast('Withdrawals and payouts are temporarily inactive pending funding and regulatory verification.',true);
+ else if(name==='bank'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');toast('Your bank details are in the account section.')}}
+ else if(name==='gift')toast('Gift Code is not configured yet.',true);
+ else if(name==='recharge-record'||name==='withdraw-record')navigatePage('Orders');
+ else if(name==='daily')toast('Daily Sign-in rewards are not configured yet.',true);
+});
+document.addEventListener('click',event=>{
+ const tab=event.target.closest('[data-plan-filter]');
+ if(!tab)return;
+ document.querySelectorAll('[data-plan-filter]').forEach(button=>{const active=button===tab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});
+ const host=$('investmentProducts');
+ const label=tab.dataset.planFilter==='vip'?'VIP':tab.dataset.planFilter==='svip'?'SVIP':'All';
+ host.innerHTML='<div class="product-empty"><span class="empty-symbol">◇</span><h3>'+label+' products are being prepared</h3><p>Approved product options and their full terms will appear here once configured. Product purchases remain inactive until all requirements are verified.</p><small>Product range under preparation: ₦2,000 to ₦10,000,000.</small></div>';
+});
 $('cartBtn').onclick=()=>navigatePage('Cart');
 $('signOutTop').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error){toast(error.message,true);return}session=null;updateAuthHeader();renderAccountPage();toast('You have signed out.')};
 $('signInTop').onclick=()=>{setAuthMode('signin');$('authMessage').classList.add('hidden');open('authOverlay')};
@@ -467,7 +500,6 @@ updateAuthHeader();
 window.addEventListener('focus',async()=>{const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden){const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()}});
 renderCart();
-loadStore();
 const translateScript=document.createElement('script');translateScript.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';translateScript.async=true;document.head.appendChild(translateScript);
 </script>
 </body></html>
