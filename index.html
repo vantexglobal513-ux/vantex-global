@@ -262,6 +262,16 @@ body{background:#fff;color:var(--ink)}
 .pending-stock{background:#fff5df;color:#8b6417}
 @media(max-width:620px){.investment-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-info{padding:9px}.product-info h3{font-size:12px;min-height:32px}.product-info .price{font-size:13px}.product-info p{font-size:9px}.stock-pill{font-size:8px;padding:5px 7px}}
 
+
+/* Consistent catalogue card alignment and price hierarchy */
+.product{display:flex;flex-direction:column}
+.product-photo{flex:0 0 auto}
+.product-info{display:flex;flex:1;flex-direction:column;align-items:stretch}
+.product-info h3{min-height:38px;display:flex;align-items:flex-start}
+.product-info .price{min-height:24px;display:flex;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.product-info p{min-height:42px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.product-placeholder{color:#64736a;font-size:12px;letter-spacing:.04em}
+
 </style>
 </head>
 <body>
@@ -300,7 +310,7 @@ body{background:#fff;color:var(--ink)}
 <div class="product-heading"><p class="intro">See product names and prices before creating an account. Select Shop to browse all 100 listings.</p><button type="button" class="btn outline" data-page="Shop">View all products →</button></div>
 <div id="investmentProducts" class="investment-products"><div class="product-empty"><h3>Loading VANTEX products…</h3></div></div><p class="catalog-note">Prices are catalogue display prices. Supplier stock and exact product specifications must be confirmed before orders are accepted.</p></section>
 </div>
-<div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">Browse the VANTEX catalogue and view listed prices. Product orders will open when supplier stock, product terms and payment arrangements are verified.</p><div class="catalog-controls" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0"><input id="search" type="search" placeholder="Search products…" aria-label="Search products" style="min-width:0;padding:12px;border:1px solid #e5e5df;border-radius:9px"><select id="sortProducts" aria-label="Sort products" style="padding:12px;border:1px solid #e5e5df;border-radius:9px"><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div><div id="categories" class="category-chips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px"></div><p id="catalogStatus" class="muted" aria-live="polite">Loading catalogue…</p><div id="products" class="investment-products"></div></section></div>
+<div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">Browse the VANTEX catalogue and view listed prices. Product orders will open when supplier stock, product terms and payment arrangements are verified.</p><div class="catalog-controls" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0"><input id="search" type="search" placeholder="Search products…" aria-label="Search products" style="min-width:0;padding:12px;border:1px solid #e5e5df;border-radius:9px"><select id="sortProducts" aria-label="Sort products" style="padding:12px;border:1px solid #e5e5df;border-radius:9px"><option value="price-low" selected>Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></div><div id="categories" class="category-chips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px"></div><p id="catalogStatus" class="muted" aria-live="polite">Loading catalogue…</p><div id="products" class="investment-products"></div></section></div>
 <div class="app-page" id="pageOrders"><section class="section page-shell"><div class="eyebrow">YOUR VANTEX ACTIVITY</div><h2>My Orders</h2><p class="intro">Track confirmed product purchases and their maturity information in one place.</p><div id="ordersPageContent" class="page-panel"><div class="page-empty">Your confirmed product records will appear here when the investment order system is connected.</div></div></section></div>
 <div class="app-page" id="pageTeams"><section class="section page-shell"><div class="eyebrow">INVITE TO SHARE</div><h2>Your Team</h2><p class="intro">Referral sharing is available only after an eligible product purchase has been confirmed.</p><div id="teamsPageContent" class="page-panel"><div class="page-empty">Sign in and complete an eligible confirmed product purchase to unlock your referral tools.</div></div></section></div>
 <div class="app-page" id="pageCart" style="display:none"><section class="section page-shell"><div class="eyebrow">YOUR SELECTION</div><h2>Cart</h2><p class="intro">Product checkout is not active yet.</p><div id="cartPageContent" class="page-panel"></div></section></div>
@@ -615,17 +625,30 @@ function renderProductCards(rows){
   const priceLabel=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(price);
   const stock=Number(p.stock_quantity||0);
   const stockLabel=stock>0?'<span class="stock-pill in-stock">'+stock.toLocaleString('en-NG')+' online units available</span>':'<span class="stock-pill pending-stock">Online stock allocation pending</span>';
-  return '<article class="product"><div class="product-photo">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="product-placeholder" aria-label="Product image coming soon">VANTEX</div>')+'</div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p>'+stockLabel+'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Ordering opens after stock allocation</button></div></article>';
+  const categoryImages={
+   'aa0791c3-b419-4a0c-bdcc-309c6b131eff':'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?w=900&auto=format&fit=crop&q=80',
+   '7141562f-d6b6-42f7-9d0b-89a7074423ac':'https://images.unsplash.com/photo-1604917877934-07d8d248d396?w=900&auto=format&fit=crop&q=80',
+   '4f4ab700-909e-4ea4-88c1-c6c9c403bf5a':'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900&auto=format&fit=crop&q=80',
+   '24937b9b-40b5-4945-8b23-c4ec0de32601':'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&auto=format&fit=crop&q=80',
+   'd2ccf2d6-9623-4c2f-8c81-f17cc6ea7abd':'https://images.unsplash.com/photo-1614252369475-53100b1c0c7a?w=900&auto=format&fit=crop&q=80',
+   '7cbbf012-ed1a-4b94-8ea5-952826cc6bec':'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&auto=format&fit=crop&q=80',
+   '64822902-636e-4662-80d3-924683fd49b7':'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=900&auto=format&fit=crop&q=80',
+   'cf3709e2-5b54-4872-ae6b-10fb13630a61':'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=900&auto=format&fit=crop&q=80',
+   '721676e1-b925-4641-a68e-a317820b89f0':'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=900&auto=format&fit=crop&q=80'
+  };
+  const photo=p.image_url||categoryImages[p.category_id]||'';
+  return '<article class="product"><div class="product-photo">'+(photo?'<img src="'+safe(photo)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\\\'product-placeholder\\\'>Product photo unavailable</div>\'">':'<div class="product-placeholder">Product photo coming soon</div>')+'</div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p>'+stockLabel+'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Ordering opens after stock allocation</button></div></article>';
  }).join('');
 }
 function renderProducts(){
  const q=$('search')?.value.trim().toLowerCase()||'';
  const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));
- const sort=$('sortProducts')?.value||'name';
- rows.sort((a,b)=>sort==='price-low'?(Number(a.price_usd)-Number(b.price_usd)):sort==='price-high'?(Number(b.price_usd)-Number(a.price_usd)):a.name.localeCompare(b.name));
+ const sort=$('sortProducts')?.value||'price-low';
+ const productPrice=p=>marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn);
+ rows.sort((a,b)=>sort==='price-high'?(productPrice(b)-productPrice(a)):sort==='name'?a.name.localeCompare(b.name):(productPrice(a)-productPrice(b)));
  const status=$('catalogStatus');if(status)status.textContent=products.length+' products · NGN prices · online inventory shown on each product';
  const shop=$('products');if(shop)shop.innerHTML=rows.length?renderProductCards(rows):'<div class="empty"><strong>'+(products.length?'No matching products':'Catalogue could not be loaded')+'</strong>'+(products.length?'Try another search or department.':'Please refresh the page to try loading the catalogue again.')+'</div>';
- const home=$('investmentProducts');if(home)home.innerHTML=products.length?renderProductCards(products.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';
+ const home=$('investmentProducts');if(home){const featured=[...products].sort((a,b)=>(marketFromPrices[a.name]||Number(a.price_usd||0)*usdToNgn)-(marketFromPrices[b.name]||Number(b.price_usd||0)*usdToNgn));home.innerHTML=featured.length?renderProductCards(featured.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';}
  prepareScrollAnimations(document);
 }
 async function loadStore(){
