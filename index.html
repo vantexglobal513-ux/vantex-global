@@ -215,6 +215,15 @@ body{background:#fff;color:var(--ink)}
 .support-channel{border-color:#e8e6dc}.support-channel b{color:#173e2f}
 @media(max-width:620px){.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 
+
+/* Separate screen surfaces and clear investor risk disclosure */
+.app-page{display:none;width:100%;min-height:60vh}.app-page.active{display:block}
+.risk-disclosure,.earnings-calculator{width:calc(100% - 32px);max-width:1200px;margin:0 auto 14px;border-radius:16px;padding:17px 19px}
+.risk-disclosure{background:#fffdf7;border:1px solid #e5d7ae;border-left:4px solid #c9a34a;color:#4b473b}
+.risk-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.risk-shield{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#f3e8c9;color:#795a19;font-weight:800}.risk-head b{display:block;color:#3c392e;font-size:13px}.risk-head small{display:block;color:#7d7259;font-size:10px;margin-top:3px}.risk-disclosure p{font-size:11px;line-height:1.65;margin:8px 0;color:#625c4d}
+.earnings-calculator{background:#fff;border:1px solid #e8e6dc;box-shadow:0 7px 20px #073b2e09}.earnings-calculator h2{font:700 21px "DM Sans",sans-serif;color:#073b2e;margin:6px 0}.calculator-intro{font-size:11px;line-height:1.6;color:#727b73;margin:0 0 14px}.calculator-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc-field span{display:block;font-size:10px;color:#59675e;font-weight:700;margin-bottom:6px}.calc-field input{width:100%;padding:12px;border:1px solid #e4e5dc;border-radius:9px;color:#173e2f;background:#fff}.calc-results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.calc-results>div{padding:12px;background:#f7f5ee;border:1px solid #ece8dc;border-radius:10px}.calc-results small{display:block;font-size:9px;line-height:1.4;color:#6e776f}.calc-results b{display:block;margin-top:7px;color:#073b2e;font-size:12px}.calc-formula{font-size:9px;line-height:1.6;color:#777d73;margin:12px 0 0}
+@media(max-width:620px){.risk-disclosure,.earnings-calculator{padding:14px}.calculator-fields{grid-template-columns:1fr 1fr;gap:8px}.calc-results{grid-template-columns:1fr}.calc-results>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.calc-results b{text-align:right;margin:0}.calc-field span{font-size:9px}.calc-field input{font-size:13px;padding:10px}}
+
 </style>
 </head>
 <body>
@@ -228,6 +237,25 @@ body{background:#fff;color:var(--ink)}
 <section class="cycle-summary" aria-label="Proposed product schedule">
 <div class="cycle-item"><span class="cycle-icon">◷</span><div><b>24-hour earnings schedule</b><small>Subject to verified available earnings</small></div></div>
 <div class="cycle-item"><span class="cycle-icon">▣</span><div><b>15-day capital maturity</b><small>Proposed maturity period, subject to approved terms</small></div></div>
+</section>
+<section class="risk-disclosure" aria-label="Important investment risk information">
+<div class="risk-head"><span class="risk-shield">!</span><div><b>Important information before you participate</b><small>Please read the risks and product terms carefully.</small></div></div>
+<p>VANTEX Global products are not a guaranteed source of income. Any investment or business participation can involve loss, including loss of some or all of the amount committed. Only consider using money you can afford to lose after meeting essential living costs and obligations. Do not borrow money or use emergency savings to participate.</p>
+<p>The proposed 24-hour earnings schedule is conditional on actual, verified available earnings; it is not a promise of daily profit. The proposed 15-day capital maturity is not a guarantee that funds will be returned on a particular date. Final terms, risks, fees, liquidity and regulatory status must be disclosed and verified before any product is offered.</p>
+</section>
+<section class="earnings-calculator" aria-label="Illustrative earnings calculator">
+<div class="eyebrow">PLAN WITH CLEAR INFORMATION</div><h2>Illustrative earnings calculator</h2>
+<p class="calculator-intro">Use this calculator only with a daily rate formally approved and disclosed in the final product terms. No rate or return is currently promised by VANTEX Global.</p>
+<div class="calculator-fields">
+<label class="calc-field"><span>Amount (NGN)</span><input id="calcPrincipal" type="number" min="2000" max="10000000" step="1000" value="2000" inputmode="decimal"></label>
+<label class="calc-field"><span>Approved daily rate (%)</span><input id="calcRate" type="number" min="0" max="100" step="0.01" placeholder="Not set"></label>
+</div>
+<div class="calc-results" aria-live="polite">
+<div><small>Illustrative earnings per 24 hours</small><b id="calcDaily">Awaiting approved rate</b></div>
+<div><small>Illustrative earnings over 15 days</small><b id="calcTotal">Awaiting approved rate</b></div>
+<div><small>Principal at proposed maturity</small><b id="calcMaturity">₦2,000.00 (subject to final terms)</b></div>
+</div>
+<p class="calc-formula" id="calcFormula">Formula: amount × approved daily rate ÷ 100. Earnings are not guaranteed and must be supported by verified available earnings.</p>
 </section>
 <section class="invite-card"><div class="invite-icon">♧</div><div class="invite-copy"><h2>Invite to share</h2><p>Purchase an eligible VANTEX product to unlock referral sharing and view your invitation activity.</p></div><button class="invite-arrow" type="button" data-page="Teams" aria-label="Open Teams">›</button></section>
 <section class="section product-section" id="vantex-products"><div class="product-heading"><div><div class="eyebrow">VANTEX COLLECTION</div><h2>Explore Products</h2><p class="intro">Browse the available product categories and review each product's terms before participating.</p></div><span class="catalog-range">₦2,000 – ₦10,000,000</span></div>
@@ -397,6 +425,33 @@ function renderCart(){ $('cartCount').textContent=cart.reduce((n,x)=>n+x.qty,0);
 host.innerHTML=cart.map((x,i)=>'<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+money(x.price)+' × '+x.qty+'</span><span>'+money(x.price*x.qty)+'<br><button data-remove="'+i+'">Remove</button></span></div>').join('')+'<div class="cart-line"><b>Subtotal</b><b>'+money(cart.reduce((n,x)=>n+x.price*x.qty,0))+'</b></div><div class="status">Online checkout is being connected. No payment has been taken.</div><button class="btn outline page-action" id="continueShopping">Continue shopping</button>';
 host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});$('continueShopping').onclick=()=>navigatePage('Shop')}
 function navigatePage(name){showVantexPage(name)}
+// Keep a single authenticated user session while presenting each tab as its own independent screen.
+function showAccount(){showVantexPage('Account')}
+
+// VANTEX transparent illustrative calculator: it never invents a rate or promises returns.
+function updateIllustrativeCalculator(){
+ const amount=Number($('calcPrincipal')?.value||0);
+ const rateText=$('calcRate')?.value||'';
+ const rate=Number(rateText);
+ const validAmount=Number.isFinite(amount)&&amount>=2000&&amount<=10000000;
+ const validRate=rateText.trim()!==''&&Number.isFinite(rate)&&rate>=0&&rate<=100;
+ const fmt=n=>'₦'+Number(n).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('calcMaturity').textContent=validAmount?fmt(amount)+' (subject to final terms)':'Enter an amount from ₦2,000 to ₦10,000,000';
+ if(!validAmount||!validRate){
+  $('calcDaily').textContent='Awaiting approved rate';
+  $('calcTotal').textContent='Awaiting approved rate';
+  $('calcFormula').textContent='Formula: amount × approved daily rate ÷ 100. Enter an approved rate only after it has been formally verified and disclosed. Earnings are not guaranteed.';
+  return;
+ }
+ const daily=amount*rate/100;
+ $('calcDaily').textContent=fmt(daily);
+ $('calcTotal').textContent=fmt(daily*15);
+ $('calcFormula').textContent='Illustration only: '+fmt(amount)+' × '+rate.toFixed(2)+'% = '+fmt(daily)+' per 24 hours; × 15 days = '+fmt(daily*15)+'. This is not a promise of payment. Actual earnings depend on verified available earnings and approved product terms.';
+}
+$('calcPrincipal')?.addEventListener('input',updateIllustrativeCalculator);
+$('calcRate')?.addEventListener('input',updateIllustrativeCalculator);
+updateIllustrativeCalculator();
+
 async function loadOrdersPage(){
  const host=$('ordersPageContent');
  if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your activity</h3><p>Your confirmed product purchases and maturity records will be shown here once the investment order system is connected.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
