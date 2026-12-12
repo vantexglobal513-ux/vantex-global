@@ -668,7 +668,7 @@ $('authForm').onsubmit=async e=>{
    close('authOverlay');
    showVantexPage('Account');
    toast('Welcome back. Your account is now open.');
-   applyPendingReferral().catch(err=>console.warn('Referral setup:',err));
+   // Referral attribution is handled by the deferred auth listener after Supabase releases its auth lock.
   }
  }catch(err){
   $('authMessage').textContent=err.message||'Unable to complete this request.';
@@ -678,8 +678,12 @@ $('authForm').onsubmit=async e=>{
   button.textContent=authMode==='signup'?'Create account':authMode==='reset'?'Update password':'Sign in';
  }
 };
-supabase.auth.onAuthStateChange((event,s)=>{
- session=s;updateAuthHeader();
+supabase.auth.onAuthStateChange((event,nextSession)=>{
+ // Keep this callback synchronous and limited to in-memory UI state.
+ // Supabase warns that database/auth calls inside this callback can deadlock
+ // the client and cause signInWithPassword/getSession to hang.
+ session=nextSession;
+ updateAuthHeader();
  if(event==='PASSWORD_RECOVERY'){
   setAuthMode('reset');
   $('authMessage').textContent='Choose a new password for your VANTEX account.';
@@ -687,15 +691,15 @@ supabase.auth.onAuthStateChange((event,s)=>{
   open('authOverlay');
   return;
  }
- if(s){
-  if(event==='SIGNED_IN'&&!$('authOverlay').classList.contains('open')){
-   // Restore the signed-in destination if Supabase completes auth asynchronously.
-   showVantexPage('Account');
-  }
-  applyPendingReferral().catch(err=>console.warn('Referral attribution:',err));
-  if($('pageAccount').classList.contains('active'))renderAccountPage().catch(err=>showAccountLoadError(err));
-  if($('pageOrders').classList.contains('active'))loadOrdersPage().catch(err=>console.warn('Orders page:',err));
-  if($('pageTeams').classList.contains('active'))loadTeamsPage().catch(err=>console.warn('Teams page:',err));
+ if(nextSession){
+  // Run all Supabase database work only after the auth callback has returned.
+  setTimeout(()=>{
+   if(!session?.user?.id)return;
+   applyPendingReferral().catch(err=>console.warn('Referral attribution:',err));
+   if(event!=='SIGNED_IN'&&$('pageAccount').classList.contains('active'))renderAccountPage().catch(err=>showAccountLoadError(err));
+   if($('pageOrders').classList.contains('active'))loadOrdersPage().catch(err=>console.warn('Orders page:',err));
+   if($('pageTeams').classList.contains('active'))loadTeamsPage().catch(err=>console.warn('Teams page:',err));
+  },0);
  }
 });
 const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
