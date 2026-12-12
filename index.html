@@ -739,12 +739,16 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   return;
  }
  if(nextSession){
-  // The sign-in form owns navigation after it receives the password-login
-  // response. Never navigate from this callback: Safari can emit a second
-  // auth event during token persistence and race the page transition.
+  // Defer all page rendering and database work until the auth callback releases
+  // Supabase's internal lock. This also catches successful auth events on iOS.
   setTimeout(()=>{
    if(!session?.user?.id)return;
-   if(event!=='SIGNED_IN'&&$('pageAccount').classList.contains('active'))renderAccountPage().catch(err=>showAccountLoadError(err));
+   if(event==='SIGNED_IN'){
+    close('authOverlay');
+    showVantexPage('Account');
+   }else if($('pageAccount').classList.contains('active')){
+    renderAccountPage().catch(err=>showAccountLoadError(err));
+   }
    applyPendingReferral().catch(err=>console.warn('Referral attribution:',err));
    if($('pageOrders').classList.contains('active'))loadOrdersPage().catch(err=>console.warn('Orders page:',err));
    if($('pageTeams').classList.contains('active'))loadTeamsPage().catch(err=>console.warn('Teams page:',err));
@@ -758,6 +762,8 @@ try{
  if(session?.user?.id){
   const {data:languageProfile}=await supabase.from('profiles').select('preferred_language').eq('id',session.user.id).maybeSingle();
   if(languageProfile?.preferred_language&&languageSelect){languageSelect.value=languageProfile.preferred_language;applyLanguage(languageSelect.value)}
+  // Restore signed-in visitors to Mine instead of showing the public homepage.
+  showVantexPage('Account');
  }
 }catch(restoreError){
  console.warn('VANTEX could not restore the saved session on startup:',restoreError);
