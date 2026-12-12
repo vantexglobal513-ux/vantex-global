@@ -710,6 +710,12 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   return;
  }
  if(nextSession){
+  // A successful sign-in always lands on Mine, even if the login form's
+  // submit handler and the auth event complete in a different order.
+  if(event==='SIGNED_IN'){
+   close('authOverlay');
+   showVantexPage('Account');
+  }
   // Run all Supabase database work only after the auth callback has returned.
   setTimeout(()=>{
    if(!session?.user?.id)return;
