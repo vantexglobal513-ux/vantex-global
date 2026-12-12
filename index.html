@@ -318,6 +318,63 @@ body{background:#fff;color:var(--ink)}
 .product{box-shadow:0 5px 0 #e5ebe5,0 9px 20px rgba(7,59,46,.08)!important;transition:box-shadow .2s ease,transform .2s ease!important}
 @media(hover:hover){.product:hover{transform:translateY(-3px);box-shadow:0 7px 0 #dce5dc,0 14px 25px rgba(7,59,46,.13)!important}}
 
+
+.hero-mark{display:none!important}
+.wallet-hero[hidden]{display:none!important}
+.wallet-hero{width:calc(100% - 32px);max-width:1200px;margin:14px auto 0;padding:22px 24px 18px;border-radius:22px;color:#fff;background:radial-gradient(circle at 88% 12%,rgba(225,202,133,.18),transparent 30%),linear-gradient(125deg,#062d24 0%,#0b4937 58%,#17664a 100%);box-shadow:0 8px 0 #05291f,0 17px 32px rgba(7,59,46,.22),inset 0 1px 0 rgba(255,255,255,.28);position:relative;overflow:hidden}
+.wallet-hero-top,.wallet-account-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wallet-hero-kicker{font-size:10px;letter-spacing:.17em;font-weight:800;color:#f0d58e}
+.wallet-verified-tag{font-size:9px;letter-spacing:.1em;font-weight:800;color:#f5dfa3;border:1px solid #e8cd8a99;border-radius:30px;padding:6px 9px;background:#ffffff0a}
+.wallet-hero-label{margin-top:19px;color:#d9e8df;font-size:12px}
+.wallet-hero-amount{font-size:clamp(28px,6vw,42px);font-weight:800;letter-spacing:-.03em;color:#fff;margin-top:3px;font-variant-numeric:tabular-nums}
+.wallet-hero-note{margin:8px 0 16px;color:#d4e1d7;font-size:11px;line-height:1.55}
+.wallet-hero-actions{display:flex;gap:9px;flex-wrap:wrap}
+.wallet-hero-actions button{border-radius:11px;min-height:42px;padding:9px 14px;font-size:11px;font-weight:800;cursor:pointer}
+.wallet-action-primary{background:linear-gradient(180deg,#efd58f,#c9a34a);color:#173b2d;border:1px solid #f5dda0;box-shadow:0 3px 0 #a27c2b,0 5px 9px #0002}
+.wallet-action-secondary{background:linear-gradient(180deg,#fff,#eaf0e9);color:#0b4937;border:1px solid #fff;box-shadow:0 3px 0 #c5d2c6,0 5px 9px #0002}
+.wallet-action-quiet{background:#ffffff13;color:#fff;border:1px solid #ffffff55}
+.wallet-hero-foot{display:flex;justify-content:space-between;border-top:1px solid #ffffff2b;margin-top:16px;padding-top:11px;color:#d5e3d9;font-size:10px}
+.wallet-hero-foot b{color:#f1d58e}
+.wallet-account-panel,.wallet-admin-panel{margin:26px 0;padding:20px;border:1px solid #e3e8df;border-radius:18px;background:linear-gradient(180deg,#fff,#fbfcf9);box-shadow:0 5px 0 #e2e9e1,0 12px 22px rgba(7,59,46,.07)}
+.wallet-account-head h3{font:700 21px "Playfair Display",serif;color:var(--forest);margin:5px 0}
+.wallet-account-amount{font-size:32px;font-weight:800;color:var(--forest);font-variant-numeric:tabular-nums;margin:10px 0}
+.wallet-account-note,.wallet-admin-panel p{font-size:11px;line-height:1.65;color:#6c786f}
+.wallet-account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0}
+.wallet-account-stats>div{padding:11px 10px;border:1px solid #e5ebe3;border-radius:12px;background:#f7faf6;min-width:0}
+.wallet-account-stats b{display:block;font-size:12px;color:#174c39;overflow-wrap:anywhere}
+.wallet-account-stats small{display:block;font-size:9px;color:#768176;margin-top:4px}
+.wallet-account-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:12px}
+.wallet-subpanel{padding:14px;border:1px solid #e8ece5;border-radius:14px;background:#fff;min-width:0}
+.wallet-subpanel h4,.wallet-history h4,.wallet-admin-panel h4{font:700 15px "Playfair Display",serif;color:#174c39;margin:0 0 11px}
+.wallet-hint{font-size:10px;line-height:1.6;color:#778278}
+.wallet-subpanel .field{margin:10px 0}
+.wallet-subpanel .field span{font-size:10px}
+.wallet-subpanel .field input{font-size:12px;padding:10px}
+.wallet-subpanel button{width:100%}
+.wallet-empty{padding:12px;background:#f7f8f4;border-radius:10px;color:#778176;font-size:10px;line-height:1.5}
+.wallet-request-row,.wallet-ledger-row,.wallet-admin-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid #edf0eb;font-size:11px}
+.wallet-request-row:last-child,.wallet-ledger-row:last-child,.wallet-admin-row:last-child{border-bottom:0}
+.wallet-request-row small,.wallet-ledger-row small,.wallet-admin-row small{display:block;color:#7b857c;font-size:9px;line-height:1.5;margin-top:4px}
+.wallet-status-pill{display:inline-flex;white-space:nowrap;padding:5px 8px;border-radius:20px;background:#f4ecd9;color:#82641f;font-size:9px}
+.wallet-status-pill.approved,.wallet-status-pill.confirmed,.wallet-status-pill.paid{background:#e4f4e9;color:#17653f}
+.wallet-status-pill.rejected{background:#fbe9e8;color:#9a3834}
+.wallet-status-track{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.wallet-status-track span{font-size:8px;border-radius:12px;padding:4px 6px;background:#edf0eb;color:#8a9389}
+.wallet-status-track span.is-done{background:#e1f2e6;color:#17653f}
+.wallet-status-track.is-rejected span{background:#fbe9e8;color:#9a3834}
+.wallet-history{margin-top:19px;padding-top:15px;border-top:1px solid #e8ece5}
+.wallet-ledger-row strong.credit{color:#167148}.wallet-ledger-row strong.debit{color:#9b5b36}
+.wallet-admin-panel{border-color:#d9c891;background:#fffdf7}
+.wallet-admin-panel h3{font:700 20px "Playfair Display",serif;color:#174c39;margin:5px 0}
+.wallet-admin-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.wallet-admin-actions button{border:1px solid #cbd8ca;background:#fff;border-radius:7px;padding:6px 8px;color:#174c39;font-size:9px;font-weight:700}
+.wallet-admin-actions input{width:145px;min-width:0;border:1px solid #dce3d9;border-radius:7px;padding:6px;font-size:9px}
+.product{position:relative;transform:translateZ(0);border:1px solid #e0e8df!important;box-shadow:0 5px 0 #d5dfd5,0 11px 20px rgba(7,59,46,.10),inset 0 1px 0 #fff!important;transition:transform .22s ease,box-shadow .22s ease!important}
+.product-photo{overflow:hidden}
+.product-photo img{transition:transform .35s ease,filter .25s ease}
+@media(hover:hover){.product:hover{transform:translateY(-5px)!important;box-shadow:0 8px 0 #c8d7c9,0 17px 28px rgba(7,59,46,.16),inset 0 1px 0 #fff!important}.product:hover .product-photo img{transform:scale(1.045);filter:saturate(1.04)}}
+@media(max-width:620px){.wallet-hero{padding:18px 17px;border-radius:18px}.wallet-account-panel,.wallet-admin-panel{padding:14px;margin:20px 0}.wallet-account-columns{grid-template-columns:1fr}.wallet-account-stats{gap:6px}.wallet-account-stats>div{padding:9px 7px}.wallet-account-stats b{font-size:10px}.wallet-account-stats small{font-size:8px}.wallet-account-amount{font-size:28px}.wallet-admin-row{display:block}.wallet-admin-actions{justify-content:flex-start;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.product,.product-photo img{transition:none!important}}
 </style>
 </head>
 <body>
@@ -325,7 +382,15 @@ body{background:#fff;color:var(--ink)}
 <header><a class="logo" href="#" data-page="Home" aria-label="VANTEX GLOBAL home"><img src="/vantex-logo.svg" alt=""><span class="logo-name">VANTEX<small>GLOBAL</small></span></a><nav aria-label="Main navigation"><a href="#" data-page="Home">Home</a><a href="#" data-page="Shop">Products</a><a href="#" data-page="Orders">Orders</a><a href="#" data-page="Teams">Teams</a><a href="#" data-page="Account">Mine</a></nav><div class="actions"><button class="btn outline" id="signInTop">Log in</button><button class="btn gold" id="createAccountTop">Sign up</button><button class="btn dark" id="signOutTop" hidden>Log out</button><button class="btn dark" id="cartBtn" hidden>Cart <span id="cartCount">0</span></button><span id="bottomCartCount" hidden>0</span></div></header>
 <main>
 <div class="app-page active" id="pageHome">
-<section class="hero vantex-invest-hero"><div class="hero-copy"><div class="eyebrow">VANTEX GLOBAL</div><h1>Build your future.<br>Explore new opportunities.</h1><p>Discover VANTEX products, manage your account and follow your activity through one clear, easy-to-use platform.</p><button type="button" class="btn gold" data-page="Shop">EXPLORE PRODUCTS →</button><div class="hero-note">CLEAR INFORMATION · ACCOUNT CONTROL · RESPONSIBLE PARTICIPATION</div></div><div class="hero-mark" aria-hidden="true">V</div></section>
+<section class="hero vantex-invest-hero" id="homeWelcomeHero"><div class="hero-copy"><div class="eyebrow">VANTEX GLOBAL</div><h1>Build your future.<br>Explore new opportunities.</h1><p>Discover VANTEX products, manage your account and follow your activity through one clear, easy-to-use platform.</p><button type="button" class="btn gold" data-page="Shop">EXPLORE PRODUCTS →</button><div class="hero-note">CLEAR INFORMATION · ACCOUNT CONTROL · RESPONSIBLE PARTICIPATION</div></div></section>
+<section class="wallet-hero" id="homeWalletHero" hidden aria-live="polite">
+ <div class="wallet-hero-top"><span class="wallet-hero-kicker">VANTEX GLOBAL · INVESTOR WALLET</span><span class="wallet-verified-tag">VERIFIED BALANCE</span></div>
+ <div class="wallet-hero-label">Available balance</div>
+ <div class="wallet-hero-amount" id="homeWalletBalance">Loading…</div>
+ <p class="wallet-hero-note" id="homeWalletNote">Only confirmed wallet credits are included. Pending requests are not spendable funds.</p>
+ <div class="wallet-hero-actions"><button type="button" class="wallet-action-primary" data-vantex-action="topup">＋ Top Up</button><button type="button" class="wallet-action-secondary" data-vantex-action="wallet-withdraw">↑ Withdraw</button><button type="button" class="wallet-action-quiet" data-page="Account">Wallet details</button></div>
+ <div class="wallet-hero-foot"><span>Pending withdrawal requests</span><b id="homeWalletPending">0</b></div>
+</section>
 <section class="quick-actions" aria-label="Account shortcuts"><button class="quick-action" data-vantex-action="topup"><span class="quick-icon">＋</span><b>Top Up</b></button><button class="quick-action" data-vantex-action="withdraw"><span class="quick-icon">↑</span><b>Withdraw</b></button><button class="quick-action" data-vantex-action="help"><span class="quick-icon">♧</span><b>Help</b></button><button class="quick-action" data-vantex-action="signup"><span class="quick-icon">▦</span><b>Sign Up</b></button></section>
 <section class="activity-strip"><span class="activity-dot"></span><span><b>Recent activity</b> · Confirmed top-ups will appear here after payment records are connected.</span></section>
 <section class="cycle-summary" aria-label="Proposed product schedule">
@@ -526,7 +591,30 @@ const marketFromPrices={
 'Industrial Cold Storage Facility Package':10000000,'Large Commercial HVAC System':10000000,'Industrial Refrigeration and Freezer Plant':10000000,'Enterprise Data Centre Equipment Package':10000000,'Luxury Commercial Office Fit-Out':10000000,'Professional Production Studio Package':10000000
 };
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function updateAuthHeader(){const signedIn=!!(session&&session.user&&session.access_token);$('signInTop').hidden=signedIn;$('createAccountTop').hidden=signedIn;$('signOutTop').hidden=!signedIn;$('signInTop').setAttribute('aria-hidden',String(signedIn));$('createAccountTop').setAttribute('aria-hidden',String(signedIn));$('signOutTop').setAttribute('aria-hidden',String(!signedIn));}
+async function renderHomeWalletHero(){
+ const welcome=$('homeWelcomeHero'),wallet=$('homeWalletHero');
+ if(!welcome||!wallet)return;
+ if(!session?.user?.id){welcome.hidden=false;wallet.hidden=true;return}
+ welcome.hidden=true;wallet.hidden=false;
+ $('homeWalletBalance').textContent='Loading balance…';
+ try{
+  const [balanceResult,withdrawResult]=await Promise.all([
+   supabase.rpc('wallet_available_balance',{p_user_id:session.user.id}),
+   supabase.from('wallet_withdrawal_requests').select('id,status').eq('user_id',session.user.id).in('status',['submitted','pending','approved'])
+  ]);
+  if(balanceResult.error)throw balanceResult.error;
+  const amount=Number(balanceResult.data||0);
+  $('homeWalletBalance').textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
+  $('homeWalletNote').textContent=amount>0?'This is your verified available balance. Pending withdrawals are already reserved.':'No verified funds have been credited yet. Your balance will update after a payment is confirmed.';
+  $('homeWalletPending').textContent=String((withdrawResult.data||[]).length);
+ }catch(err){
+  console.warn('VANTEX wallet summary could not load:',err);
+  $('homeWalletBalance').textContent='Balance unavailable';
+  $('homeWalletNote').textContent='We could not load your confirmed wallet balance. Please refresh or open Mine to try again.';
+  $('homeWalletPending').textContent='—';
+ }
+}
+function updateAuthHeader(){const signedIn=!!(session&&session.user&&session.access_token);$('signInTop').hidden=signedIn;$('createAccountTop').hidden=signedIn;$('signOutTop').hidden=!signedIn;$('signInTop').setAttribute('aria-hidden',String(signedIn));$('createAccountTop').setAttribute('aria-hidden',String(signedIn));$('signOutTop').setAttribute('aria-hidden',String(!signedIn));setTimeout(()=>renderHomeWalletHero().catch(err=>console.warn('Wallet hero refresh:',err)),0);}
 function toast(message,error=false){const el=$('toast');el.textContent=message;el.className='status '+(error?'error':'ok');setTimeout(()=>el.classList.add('hidden'),3200)}
 function open(id){$(id).classList.add('open')}function close(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
@@ -597,25 +685,56 @@ async function renderAccountPage(){
  try{await applyPendingReferral()}catch(refErr){console.warn('Referral attribution is pending:',refErr)}
  let referralEligible=false;
  try{const result=await supabase.rpc('is_referral_eligible');if(!result.error)referralEligible=!!result.data;else console.warn('Referral eligibility unavailable:',result.error.message)}catch(refErr){console.warn('Referral eligibility unavailable:',refErr)}
- const [{data:p},{data:refs},{data:commissions},{data:withdrawals},{data:bank}] = await Promise.all([
+ const [profileResult,refResult,commissionResult,refWithdrawalResult,bankResult,walletBalanceResult,walletLedgerResult,fundingResult,walletWithdrawalResult,adminResult] = await Promise.all([
   supabase.from('profiles').select('full_name,phone,preferred_currency,referral_code').eq('id',session.user.id).maybeSingle(),
   supabase.from('referrals').select('referred_user_id,created_at').eq('referrer_id',session.user.id).order('created_at',{ascending:false}).limit(50),
   supabase.from('referral_commissions').select('id,order_amount_usd,commission_amount_usd,status,created_at').eq('referrer_id',session.user.id).order('created_at',{ascending:false}).limit(50),
   supabase.from('referral_withdrawal_requests').select('id,amount_usd,status,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(20),
-  supabase.from('referral_bank_accounts').select('account_name,bank_name,account_number').eq('user_id',session.user.id).maybeSingle()
+  supabase.from('referral_bank_accounts').select('account_name,bank_name,account_number').eq('user_id',session.user.id).maybeSingle(),
+  supabase.rpc('wallet_available_balance',{p_user_id:session.user.id}),
+  supabase.from('wallet_ledger').select('id,entry_type,source,amount_ngn,reference,description,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(40),
+  supabase.from('wallet_funding_requests').select('id,amount_ngn,status,payment_reference,admin_note,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30),
+  supabase.from('wallet_withdrawal_requests').select('id,amount_ngn,bank_name,account_name,account_number,status,admin_note,created_at,reviewed_at,paid_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30),
+  supabase.from('admin_users').select('role').eq('user_id',session.user.id).maybeSingle()
  ]);
+ const p=profileResult.data, refs=refResult.data||[], commissions=commissionResult.data||[], withdrawals=refWithdrawalResult.data||[], bank=bankResult.data;
+ const walletLedger=walletLedgerResult.data||[], fundingRequests=fundingResult.data||[], walletWithdrawalRequests=walletWithdrawalResult.data||[];
+ const walletBalance=Number(walletBalanceResult.data||0), walletBalanceError=walletBalanceResult.error;
+ const walletAdmin=['admin','super_admin'].includes(adminResult.data?.role||'');
+ let adminFundingRequests=[],adminWithdrawalRequests=[];
+ if(walletAdmin){
+  const [adminFundingResult,adminWithdrawalResult]=await Promise.all([
+   supabase.from('wallet_funding_requests').select('id,user_id,amount_ngn,status,payment_reference,created_at').order('created_at',{ascending:false}).limit(100),
+   supabase.from('wallet_withdrawal_requests').select('id,user_id,amount_ngn,bank_name,account_name,account_number,status,created_at').order('created_at',{ascending:false}).limit(100)
+  ]);
+  adminFundingRequests=adminFundingResult.data||[];
+  adminWithdrawalRequests=adminWithdrawalResult.data||[];
+ }
  const code=referralEligible?(p?.referral_code||''):'';
  const shareUrl=code?location.origin+location.pathname+'?ref='+encodeURIComponent(code):'';
  const earnedGross=(commissions||[]).filter(x=>x.status==='earned').reduce((n,x)=>n+Number(x.commission_amount_usd||0),0);
  const reserved=(withdrawals||[]).filter(x=>['pending','approved','paid'].includes(x.status)).reduce((n,x)=>n+Number(x.amount_usd||0),0);
  const earned=Math.max(0,earnedGross-reserved);
  const total=(commissions||[]).filter(x=>x.status==='earned'||x.status==='paid').reduce((n,x)=>n+Number(x.commission_amount_usd||0),0);
- const statusLabel=s=>({earned:'Earned',reversed:'Reversed',paid:'Paid',pending:'Pending',approved:'Approved',rejected:'Rejected'}[s]||s);
+ const statusLabel=s=>({earned:'Earned',reversed:'Reversed',paid:'Paid',pending:'Pending',approved:'Approved',rejected:'Rejected',submitted:'Submitted',confirmed:'Confirmed'}[s]||s);
+ const ngn=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n||0));
+ const walletReserved=walletWithdrawalRequests.filter(x=>['submitted','pending','approved'].includes(x.status)).reduce((n,x)=>n+Number(x.amount_ngn||0),0);
+ const walletCredits=walletLedger.filter(x=>x.entry_type==='credit').reduce((n,x)=>n+Number(x.amount_ngn||0),0);
+ const walletDebits=walletLedger.filter(x=>x.entry_type==='debit').reduce((n,x)=>n+Number(x.amount_ngn||0),0);
+ const requestStep=s=>s==='rejected'?'Rejected':({submitted:'Submitted',pending:'Pending review',approved:'Approved',paid:'Paid'}[s]||s);
+ const requestRows=walletWithdrawalRequests.length?walletWithdrawalRequests.map(w=>'<div class="wallet-request-row"><div><b>'+ngn(w.amount_ngn)+'</b><small>'+new Date(w.created_at).toLocaleString()+' · '+safe(w.bank_name)+' · ••••'+safe(String(w.account_number).slice(-4))+'</small><div class="wallet-status-track '+(w.status==='rejected'?'is-rejected':'')+'"><span class="'+(w.status!=='rejected'?'is-done':'')+'">Submitted</span><span class="'+(['pending','approved','paid'].includes(w.status)?'is-done':'')+'">Pending</span><span class="'+(['approved','paid'].includes(w.status)?'is-done':'')+'">Approved</span><span class="'+(w.status==='paid'?'is-done':'')+'">Paid</span></div></div><strong class="wallet-status-pill '+safe(w.status)+'">'+requestStep(w.status)+'</strong></div>').join(''):'<div class="wallet-empty">No withdrawal requests yet. Requests will appear here with their review status.</div>';
+ const fundingRows=fundingRequests.length?fundingRequests.map(w=>'<div class="wallet-request-row"><div><b>'+ngn(w.amount_ngn)+'</b><small>'+new Date(w.created_at).toLocaleString()+(w.payment_reference?' · Ref: '+safe(w.payment_reference):'')+'</small></div><strong class="wallet-status-pill '+safe(w.status)+'">'+requestStep(w.status)+'</strong></div>').join(''):'<div class="wallet-empty">No top-up records yet. Verified top-ups will appear here after the payment channel is connected and confirmed.</div>';
+ const walletHistory=walletLedger.length?walletLedger.slice(0,8).map(x=>'<div class="wallet-ledger-row"><span><b>'+(x.entry_type==='credit'?'Wallet credit':'Wallet debit')+'</b><small>'+new Date(x.created_at).toLocaleString()+' · '+safe(x.description||x.source)+'</small></span><strong class="'+(x.entry_type==='credit'?'credit':'debit')+'">'+(x.entry_type==='credit'?'+':'−')+ngn(x.amount_ngn)+'</strong></div>').join(''):'<div class="wallet-empty">No confirmed wallet transactions yet.</div>';
+ const walletHtml='<section class="wallet-account-panel" id="walletAccountPanel"><div class="wallet-account-head"><div><div class="eyebrow">VANTEX WALLET</div><h3>Available balance</h3></div><span class="wallet-verified-tag">CONFIRMED ONLY</span></div><div class="wallet-account-amount">'+(walletBalanceError?'Balance unavailable':ngn(walletBalance))+'</div><p class="wallet-account-note">Only payments confirmed by VANTEX are credited. Submitted top-ups and withdrawal requests do not change the available balance until the relevant checks are completed.</p><div class="wallet-account-stats"><div><b>'+ngn(walletCredits)+'</b><small>Verified credits</small></div><div><b>'+ngn(walletDebits)+'</b><small>Paid withdrawals</small></div><div><b>'+ngn(walletReserved)+'</b><small>Reserved withdrawals</small></div></div><div class="wallet-account-columns"><div class="wallet-subpanel"><h4>Top-up activity</h4>'+fundingRows+'<p class="wallet-hint">Top-up processing is not connected yet. No amount is credited until an actual payment is verified.</p><button type="button" class="btn outline" data-vantex-action="topup">Top Up account</button></div><div class="wallet-subpanel"><h4>Withdrawal requests</h4><p class="wallet-hint">Requests follow Submitted → Pending review → Approved → Paid. Approval is not the same as payout.</p><form id="walletWithdrawalForm"><label class="field"><span>Amount (NGN)</span><input id="walletWithdrawAmount" type="number" min="1" step="0.01" max="'+walletBalance.toFixed(2)+'" placeholder="Available: '+ngn(walletBalance)+'" required></label><label class="field"><span>Bank name</span><input id="walletWithdrawBank" value="'+safe(bank?.bank_name||'')+'" autocomplete="off" required></label><label class="field"><span>Account name</span><input id="walletWithdrawAccountName" value="'+safe(bank?.account_name||'')+'" autocomplete="off" required></label><label class="field"><span>Account number</span><input id="walletWithdrawAccountNumber" value="'+safe(bank?.account_number||'')+'" inputmode="numeric" maxlength="20" autocomplete="off" required></label><button class="btn dark" id="walletWithdrawSubmit" type="submit" '+(walletBalance<=0||walletBalanceError?'disabled':'')+'>Submit withdrawal request</button><small class="wallet-hint">Requests are reserved against the verified available balance while they are under review. Payouts remain manual until the payout process is connected.</small></form></div></div><div class="wallet-history"><h4>Wallet transactions</h4>'+walletHistory+'</div><div class="wallet-history"><h4>Withdrawal request history</h4>'+requestRows+'</div></section>';
+ const adminFundingHtml=adminFundingRequests.length?adminFundingRequests.map(w=>'<div class="wallet-admin-row"><div><b>Top-up · '+ngn(w.amount_ngn)+'</b><small>User '+safe(w.user_id.slice(0,8))+'… · '+new Date(w.created_at).toLocaleString()+' · '+safe(w.status)+'</small></div><div class="wallet-admin-actions"><button type="button" data-wallet-admin-action="pending-funding" data-wallet-request-id="'+w.id+'">Mark pending</button><input id="walletFundingRef_'+w.id+'" placeholder="Verified payment reference"><button type="button" data-wallet-admin-action="confirm-funding" data-wallet-request-id="'+w.id+'">Confirm + credit</button><button type="button" data-wallet-admin-action="reject-funding" data-wallet-request-id="'+w.id+'">Reject</button></div></div>').join(''):'<div class="wallet-empty">No top-up requests to review.</div>';
+ const adminWithdrawalHtml=adminWithdrawalRequests.length?adminWithdrawalRequests.map(w=>'<div class="wallet-admin-row"><div><b>Withdrawal · '+ngn(w.amount_ngn)+'</b><small>User '+safe(w.user_id.slice(0,8))+'… · '+safe(w.bank_name)+' · '+safe(w.account_name)+' · '+safe(w.account_number)+' · '+safe(w.status)+'</small></div><div class="wallet-admin-actions"><button type="button" data-wallet-admin-action="pending-withdrawal" data-wallet-request-id="'+w.id+'">Mark pending</button><button type="button" data-wallet-admin-action="approve-withdrawal" data-wallet-request-id="'+w.id+'">Approve</button><button type="button" data-wallet-admin-action="reject-withdrawal" data-wallet-request-id="'+w.id+'">Reject</button><button type="button" data-wallet-admin-action="pay-withdrawal" data-wallet-request-id="'+w.id+'">Mark paid</button></div></div>').join(''):'<div class="wallet-empty">No withdrawal requests to review.</div>';
+ const adminWalletHtml=walletAdmin?'<section class="wallet-admin-panel"><div class="eyebrow">SUPER ADMIN</div><h3>Wallet request approvals</h3><p>Confirm a top-up only after independently verifying that the payment was received. Mark a withdrawal paid only after the bank payout is completed and its reference is available.</p><h4>Funding requests</h4>'+adminFundingHtml+'<h4>Withdrawal requests</h4>'+adminWithdrawalHtml+'</section>':'';
+
  host.innerHTML='<div class="status">Signed in as <b>'+safe(session.user.email)+'</b></div>'+
  '<label class="field"><span>Full name</span><input id="profileName" value="'+safe(p?.full_name||'')+'"></label>'+
  '<label class="field"><span>Phone</span><input id="profilePhone" value="'+safe(p?.phone||'')+'"></label>'+
  '<label class="field"><span>Preferred currency</span><select id="profileCurrency"><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollar</option></select></label>'+
- '<button class="btn dark" id="saveProfile">Save profile</button>'+
+ '<button class="btn dark" id="saveProfile">Save profile</button>'+walletHtml+adminWalletHtml+
  '<div style="margin-top:28px;padding-top:22px;border-top:1px solid var(--line)"><div class="eyebrow">VANTEX REFERRALS</div><h3 style="font:700 24px Playfair Display;color:var(--forest);margin:8px 0">Your referral dashboard</h3>'+(referralEligible?'<p class="muted">You are eligible to share products. Earn a 20% referral commission when someone you invite completes a successful, confirmed product purchase.</p>':'<div class="status" style="margin:12px 0">Referral sharing is locked. Complete at least one successful, confirmed product purchase to unlock your personal referral link and sharing tools.</div>')+
  '<div class="feature-grid" style="grid-template-columns:repeat(3,1fr);margin:18px 0"><div class="feature"><b>'+ (refs||[]).length +'</b><p>People invited</p></div><div class="feature"><b>US$ '+earned.toFixed(2)+'</b><p>Available commission</p></div><div class="feature"><b>US$ '+total.toFixed(2)+'</b><p>Total earned</p></div></div>'+
  (referralEligible?'<label class="field"><span>Your personal referral link</span><input id="referralLink" readonly value="'+safe(shareUrl)+'"></label><button class="btn dark" id="copyReferralLink" '+(!shareUrl?'disabled':'')+'>Copy referral link</button>':'')+
@@ -639,7 +758,20 @@ async function renderAccountPage(){
  $('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en',updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};
  $('copyReferralLink').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);toast('Referral link copied.')}catch(e){$('referralLink').select();toast('Select and copy your referral link.',true)}};
  $('saveReferralBank').onclick=async()=>{const payload={user_id:session.user.id,account_name:$('refBankName').value.trim(),bank_name:$('refBank').value.trim(),account_number:$('refAccount').value.trim(),updated_at:new Date().toISOString()};if(!payload.account_name||!payload.bank_name||!/^\d{8,20}$/.test(payload.account_number)){toast('Enter a valid account name, bank and account number.',true);return}const {error}=await supabase.from('referral_bank_accounts').upsert(payload);if(error)toast(error.message,true);else toast('Bank details saved securely to your account.')};
- $('requestReferralWithdrawal').onclick=()=>toast('Withdrawals are not active yet.',true);
+ $('requestReferralWithdrawal').onclick=()=>toast('Referral commission withdrawals remain separate from your main wallet.',true);
+ $('walletWithdrawalForm').onsubmit=async e=>{
+  e.preventDefault();
+  const submit=$('walletWithdrawSubmit');if(submit.disabled)return;
+  const payload={p_amount_ngn:Number($('walletWithdrawAmount').value),p_bank_name:$('walletWithdrawBank').value.trim(),p_account_name:$('walletWithdrawAccountName').value.trim(),p_account_number:$('walletWithdrawAccountNumber').value.trim()};
+  submit.disabled=true;submit.textContent='Submitting request…';
+  try{
+   const {data,error}=await supabase.rpc('submit_wallet_withdrawal',payload);
+   if(error)throw error;
+   toast('Withdrawal request submitted. You can track Submitted, Pending and Approved in the separate request history.');
+   await renderAccountPage();
+   await renderHomeWalletHero();
+  }catch(err){toast(err.message||'Could not submit withdrawal request.',true);submit.disabled=false;submit.textContent='Submit withdrawal request'}
+ };
  $('signOutPage').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast(error.message,true);else{session=null;updateAuthHeader();renderAccountPage();toast('You have signed out.')}};
 }
 
@@ -649,12 +781,49 @@ document.addEventListener('click',event=>{
  const name=action.dataset.vantexAction;
  if(name==='signup'){setAuthMode('signup');$('authMessage').classList.add('hidden');open('authOverlay')}
  else if(name==='help')open('helpOverlay');
- else if(name==='topup')toast('Top Up is not active until the payment gateway and funding checks are completed.',true);
- else if(name==='withdraw')toast('Withdrawals and payouts are temporarily inactive pending funding and regulatory verification.',true);
+ else if(name==='topup'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');toast('Top-up methods are not connected yet. Your wallet balance will update only after a payment is verified.',true)}}
+ else if(name==='withdraw'||name==='wallet-withdraw'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');setTimeout(()=>document.getElementById('walletWithdrawalForm')?.scrollIntoView({behavior:'smooth',block:'center'}),250)}}
  else if(name==='bank'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');toast('Your bank details are in the account section.')}}
  else if(name==='gift')toast('Gift Code is not configured yet.',true);
  else if(name==='recharge-record'||name==='withdraw-record')navigatePage('Orders');
  else if(name==='daily')toast('Daily Sign-in rewards are not configured yet.',true);
+});
+
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-wallet-admin-action]');
+ if(!button)return;
+ if(!session?.user?.id){toast('Sign in as VANTEX administrator to continue.',true);return}
+ const action=button.dataset.walletAdminAction,id=button.dataset.walletRequestId;
+ button.disabled=true;
+ try{
+  if(action==='confirm-funding'){
+   const reference=$('walletFundingRef_'+id)?.value.trim()||'';
+   if(!reference)throw new Error('Enter the verified payment reference first.');
+   const {error}=await supabase.rpc('admin_confirm_wallet_topup',{p_request_id:id,p_payment_reference:reference});
+   if(error)throw error;
+   toast('Funding confirmed and wallet credited from the verified request.');
+  }else if(action==='pay-withdrawal'){
+   const reference=prompt('Enter the verified bank payout reference. Only continue after the transfer is complete.');
+   if(!reference){button.disabled=false;return}
+   const {error}=await supabase.rpc('admin_mark_wallet_withdrawal_paid',{p_request_id:id,p_payout_reference:reference.trim()});
+   if(error)throw error;
+   toast('Withdrawal marked paid and the wallet debit recorded.');
+  }else{
+   const map={
+    'pending-funding':['wallet_funding_requests','pending'],
+    'reject-funding':['wallet_funding_requests','rejected'],
+    'pending-withdrawal':['wallet_withdrawal_requests','pending'],
+    'approve-withdrawal':['wallet_withdrawal_requests','approved'],
+    'reject-withdrawal':['wallet_withdrawal_requests','rejected']
+   };
+   const setting=map[action];if(!setting)throw new Error('Unknown wallet action.');
+   const {error}=await supabase.from(setting[0]).update({status:setting[1],reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
+   if(error)throw error;
+   toast('Request status updated to '+setting[1]+'.');
+  }
+  await renderAccountPage();
+  await renderHomeWalletHero();
+ }catch(err){toast(err.message||'Wallet request update failed.',true);button.disabled=false}
 });
 document.addEventListener('click',event=>{
  const tab=event.target.closest('[data-plan-filter]');
