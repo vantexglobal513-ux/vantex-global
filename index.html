@@ -631,18 +631,8 @@ function renderProductCards(rows){
   const priceLabel=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(price);
   const stock=Number(p.stock_quantity||0);
   const stockLabel=stock>0?'<span class="stock-pill in-stock">'+stock.toLocaleString('en-NG')+' online units available</span>':'<span class="stock-pill pending-stock">Online stock allocation pending</span>';
-  const categoryImages={
-   'aa0791c3-b419-4a0c-bdcc-309c6b131eff':'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?w=900&auto=format&fit=crop&q=80',
-   '7141562f-d6b6-42f7-9d0b-89a7074423ac':'https://images.unsplash.com/photo-1604917877934-07d8d248d396?w=900&auto=format&fit=crop&q=80',
-   '4f4ab700-909e-4ea4-88c1-c6c9c403bf5a':'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900&auto=format&fit=crop&q=80',
-   '24937b9b-40b5-4945-8b23-c4ec0de32601':'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&auto=format&fit=crop&q=80',
-   'd2ccf2d6-9623-4c2f-8c81-f17cc6ea7abd':'https://images.unsplash.com/photo-1614252369475-53100b1c0c7a?w=900&auto=format&fit=crop&q=80',
-   '7cbbf012-ed1a-4b94-8ea5-952826cc6bec':'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&auto=format&fit=crop&q=80',
-   '64822902-636e-4662-80d3-924683fd49b7':'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=900&auto=format&fit=crop&q=80',
-   'cf3709e2-5b54-4872-ae6b-10fb13630a61':'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=900&auto=format&fit=crop&q=80',
-   '721676e1-b925-4641-a68e-a317820b89f0':'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=900&auto=format&fit=crop&q=80'
-  };
-  const photo=p.image_url||categoryImages[p.category_id]||'';
+  // Every active product has its own image_url in the catalogue. Never reuse a category image.
+  const photo=p.image_url||'';
   return '<article class="product"><div class="product-photo">'+(photo?'<img src="'+safe(photo)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\\\'product-placeholder\\\'>Product photo unavailable</div>\'">':'<div class="product-placeholder">Product photo coming soon</div>')+'</div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p>'+stockLabel+'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Ordering opens after stock allocation</button></div></article>';
  }).join('');
 }
