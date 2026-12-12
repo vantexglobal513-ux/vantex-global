@@ -189,6 +189,32 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 
 
 .cycle-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 14px;padding:0;width:calc(100% - 32px);max-width:1200px}.cycle-item{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid #e9eef2;border-radius:14px;background:#fff}.cycle-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border-radius:12px;background:#eaf7f7;color:#159c9d;font-size:19px}.cycle-item b{display:block;color:#263b46;font-size:11px}.cycle-item small{display:block;color:#78868d;font-size:10px;line-height:1.4;margin-top:3px}@media(max-width:620px){.cycle-summary{gap:7px}.cycle-item{padding:10px 8px;gap:7px}.cycle-icon{width:32px;height:32px;font-size:16px}.cycle-item b{font-size:9px}.cycle-item small{font-size:8px}}
+
+/* VANTEX brand palette: emerald green, warm gold and white */
+:root{--forest:#073b2e;--forest2:#145440;--gold:#c9a34a;--cream:#f7f5ee;--ink:#1b2922;--muted:#6b756e;--line:#e6e8df;--white:#fff}
+body{background:#fff;color:var(--ink)}
+.vantex-invest-hero{background:linear-gradient(118deg,#073b2e 0%,#10513d 65%,#1b674b 100%);box-shadow:0 12px 30px rgba(7,59,46,.14)}
+.vantex-invest-hero .eyebrow{color:#f1d58b;border-color:#e5c87988;background:#ffffff0b}
+.vantex-invest-hero h1{color:#fff}.vantex-invest-hero p{color:#f1f4ed}.vantex-invest-hero .hero-note{color:#e9d9ad}
+.hero-mark{border-color:#d9bb6d88;color:#e5ca83;background:#ffffff0b}
+.quick-actions{background:#fff;border-color:#e8e8df;box-shadow:0 8px 24px #073b2e0b}
+.quick-action{color:#173c2e}.quick-icon{background:#edf4ed;color:#126143}
+.quick-action:nth-child(2) .quick-icon{background:#f7f1df;color:#a67d26}
+.quick-action:nth-child(3) .quick-icon{background:#edf4ed;color:#176447}
+.quick-action:nth-child(4) .quick-icon{background:#f8f2e2;color:#ad832d}
+.activity-strip{background:#f7f5ee;color:#68736a}.activity-strip b{color:#153d2e}.activity-dot{background:#c9a34a;box-shadow:0 0 0 4px #c9a34a25}
+.cycle-item{border-color:#e8e6dc;background:#fff}.cycle-icon{background:#f7f1df;color:#a27b28}.cycle-item b{color:#173e2f}.cycle-item small{color:#747c73}
+.invite-card{background:#073b2e;border-color:#073b2e;box-shadow:0 8px 24px #073b2e16}.invite-icon{background:#ffffff15;color:#e4c879}.invite-copy h2{color:#fff}.invite-copy p{color:#e7eee8}.invite-arrow{color:#e4c879}
+.product-section{background:#f7f5ee}.product-heading h2{color:#073b2e}.catalog-range{color:#805f18;background:#f2e8c9}
+.plan-tabs{background:#fff;box-shadow:0 3px 14px #073b2e0b}.plan-tab{color:#68736a}.plan-tab.active{background:#073b2e;color:#f0d58e;box-shadow:inset 0 -2px 0 #c9a34a}
+.product-empty{background:#fff;border-color:#e8e6dc}.empty-symbol{background:#f7f1df;color:#9a7527}.product-empty h3{color:#173e2f}.product-empty p{color:#727b73}.product-empty small{color:#8c6b22}.catalog-note{color:#737b72}
+.mine-shortcuts button{border-color:#e8e6dc;background:#fff;color:#173e2f}.mine-shortcuts button span{background:#f7f1df;color:#8d6c24}.mine-shortcuts button i{color:#a39a83}
+.page-panel{border-color:#e8e6dc}.page-empty{background:#f7f5ee;color:#68736a}
+.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;background:rgba(255,255,255,.98);border-top:1px solid #e7e5da;box-shadow:0 -5px 22px #073b2e10}
+.bottom-nav-item{color:#68736a}.bottom-nav-item .nav-symbol{color:#174c39}.bottom-nav-item.active{color:#073b2e}.bottom-nav-item.active .nav-symbol{color:#c9a34a}
+.support-channel{border-color:#e8e6dc}.support-channel b{color:#173e2f}
+@media(max-width:620px){.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+
 </style>
 </head>
 <body>
@@ -214,11 +240,11 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 <div class="app-page" id="pageCart" style="display:none"><section class="section page-shell"><div class="eyebrow">YOUR SELECTION</div><h2>Cart</h2><p class="intro">Product checkout is not active yet.</p><div id="cartPageContent" class="page-panel"></div></section></div>
 <div class="app-page" id="pageAccount"><section class="section page-shell"><div class="eyebrow">CUSTOMER CENTRE</div><h2>Mine</h2><p class="intro">Manage your VANTEX profile, account information and activity.</p><div class="mine-shortcuts"><button type="button" data-page="Orders"><span>▤</span><b>My Orders</b><i>›</i></button><button type="button" data-vantex-action="bank"><span>▣</span><b>Bank Account</b><i>›</i></button><button type="button" data-vantex-action="gift"><span>♧</span><b>Gift Code</b><i>›</i></button><button type="button" data-vantex-action="recharge-record"><span>＋</span><b>Recharge Record</b><i>›</i></button><button type="button" data-vantex-action="withdraw-record"><span>↑</span><b>Withdrawal Record</b><i>›</i></button><button type="button" data-vantex-action="daily"><span>▣</span><b>Daily Sign-in</b><i>›</i></button></div><div id="accountPageContent" class="page-panel"><p class="muted">Sign in to manage your account.</p></div></section></div>
 </main>
-<footer><span>© 2026 VANTEX GLOBAL. All rights reserved.</span><span>Built for a world without shopping borders.</span></footer>
-<div class="bottom-nav" aria-label="Main navigation"><button type="button" class="bottom-nav-item active" id="bottomHome" data-page="Home"><span class="nav-symbol">⌂</span><span>Home</span></button><button type="button" class="bottom-nav-item" id="bottomOrders" data-page="Orders"><span class="nav-symbol">▤</span><span>Orders</span></button><button type="button" class="bottom-nav-item" id="bottomTeams" data-page="Teams"><span class="nav-symbol">♧</span><span>Teams</span></button><button type="button" class="bottom-nav-item" id="bottomMine" data-page="Account"><span class="nav-symbol">♙</span><span>Mine</span></button></div>
+<footer><span>© 2026 VANTEX GLOBAL. All rights reserved.</span><span>Explore opportunities. Manage your account. Move forward with clarity.</span></footer>
+<div class="bottom-nav" aria-label="Main navigation"><button type="button" class="bottom-nav-item active" id="bottomHome" data-page="Home"><span class="nav-symbol">⌂</span><span>Home</span></button><button type="button" class="bottom-nav-item" id="bottomOrders" data-page="Orders"><span class="nav-symbol">▤</span><span>Order</span></button><button type="button" class="bottom-nav-item" id="bottomTeams" data-page="Teams"><span class="nav-symbol">♧</span><span>Teams</span></button><button type="button" class="bottom-nav-item" id="bottomMine" data-page="Account"><span class="nav-symbol">♙</span><span>Mine</span></button></div>
 <div class="overlay" id="authOverlay"><div class="modal"><div class="modal-head"><h2 id="authTitle">Welcome back</h2><button class="close" data-close="authOverlay">×</button></div>
 <div id="authMessage" class="status hidden"></div>
-<form id="authForm"><label class="field" id="nameField"><span>Full name</span><input id="fullName" autocomplete="name" placeholder="Your full name"></label><label class="field" id="phoneField"><span>Phone number</span><div class="phone-row"><select id="phoneCode" aria-label="Country calling code"><option value="+234" selected>🇳🇬 +234 Nigeria</option><option value="+1">🇺🇸 +1 United States / Canada</option><option value="+44">🇬🇧 +44 United Kingdom</option><option value="+91">🇮🇳 +91 India</option><option value="+237">🇨🇲 +237 Cameroon</option><option value="+62">🇮🇩 +62 Indonesia</option><option value="+33">🇫🇷 +33 France</option><option value="+27">🇿🇦 +27 South Africa</option><option value="+254">🇰🇪 +254 Kenya</option><option value="+233">🇬🇭 +233 Ghana</option><option value="+260">🇿🇲 +260 Zambia</option><option value="+86">🇨🇳 +86 China</option><option value="+81">🇯🇵 +81 Japan</option><option value="+49">🇩🇪 +49 Germany</option><option value="+971">🇦🇪 +971 UAE</option><option value="+61">🇦🇺 +61 Australia</option><option value="+55">🇧🇷 +55 Brazil</option><option value="+7">🇷🇺 +7 Russia</option><option value="+52">🇲🇽 +52 Mexico</option><option value="+34">🇪🇸 +34 Spain</option></select><input id="phoneLocal" type="tel" autocomplete="tel-national" placeholder="Phone number"></div></label><label class="field"><span>Email address</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field"><span>Password</span><div class="password-wrap"><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><button class="btn dark" id="authSubmit" style="width:100%">Create account</button></form>
+<form id="authForm"><label class="field" id="nameField"><span>Full name</span><input id="fullName" autocomplete="name" placeholder="Your full name"></label><label class="field" id="phoneField"><span>Phone number</span><div class="phone-row"><select id="phoneCode" aria-label="Country calling code"><option value="+234" selected>🇳🇬 +234 Nigeria</option><option value="+1">🇺🇸 +1 United States / Canada</option><option value="+44">🇬🇧 +44 United Kingdom</option><option value="+91">🇮🇳 +91 India</option><option value="+237">🇨🇲 +237 Cameroon</option><option value="+62">🇮🇩 +62 Indonesia</option><option value="+33">🇫🇷 +33 France</option><option value="+27">🇿🇦 +27 South Africa</option><option value="+254">🇰🇪 +254 Kenya</option><option value="+233">🇬🇭 +233 Ghana</option><option value="+260">🇿🇲 +260 Zambia</option><option value="+86">🇨🇳 +86 China</option><option value="+81">🇯🇵 +81 Japan</option><option value="+49">🇩🇪 +49 Germany</option><option value="+971">🇦🇪 +971 UAE</option><option value="+61">🇦🇺 +61 Australia</option><option value="+55">🇧🇷 +55 Brazil</option><option value="+7">🇷🇺 +7 Russia</option><option value="+52">🇲🇽 +52 Mexico</option><option value="+34">🇪🇸 +34 Spain</option></select><input id="phoneLocal" type="tel" autocomplete="tel-national" placeholder="Phone number"></div></label><label class="field" id="emailField"><span>Email address</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label class="field"><span>Password</span><div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label><button class="btn dark" id="authSubmit" style="width:100%">Create account</button></form>
 <p class="muted" id="authSwitch">Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a></p>
 <p class="muted">By creating an account, you agree to use VANTEX GLOBAL for legitimate shopping and account activity.</p></div></div>
 
@@ -494,10 +520,95 @@ passwordToggle.addEventListener('click',()=>{
  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a16 16 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 004-.8"/></svg>'
  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 });
-function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='signup'?'Create your account':'Welcome back';$('authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('nameField').classList.toggle('hidden',mode!=='signup');$('phoneField').classList.toggle('hidden',mode!=='signup');$('authSwitch').innerHTML=mode==='signup'?'Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a>':'New to VANTEX? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Create account</a>';document.getElementById('switchAuth').onclick=e=>{e.preventDefault();setAuthMode(mode==='signup'?'signin':'signup')}}
+function setAuthMode(mode){
+ authMode=mode;
+ const resetting=mode==='reset';
+ $('authTitle').textContent=resetting?'Set a new password':mode==='signup'?'Create your account':'Welcome back';
+ $('authSubmit').textContent=resetting?'Update password':mode==='signup'?'Create account':'Sign in';
+ $('nameField').classList.toggle('hidden',mode!=='signup');
+ $('phoneField').classList.toggle('hidden',mode!=='signup');
+ $('emailField').classList.toggle('hidden',resetting);
+ $('email').required=!resetting;
+ $('password').autocomplete=resetting||mode==='signup'?'new-password':'current-password';
+ $('authSwitch').innerHTML=resetting?'Use your new password to secure your account. <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Back to sign in</a>':mode==='signup'?'Already have an account? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Sign in</a>':'<a href="#" id="forgotPassword" style="color:#123f35;font-weight:700">Forgot password?</a> · New to VANTEX? <a href="#" id="switchAuth" style="color:#123f35;font-weight:700">Create account</a>';
+ $('switchAuth').onclick=e=>{e.preventDefault();setAuthMode('signin')};
+ const forgot=$('forgotPassword');
+ if(forgot)forgot.onclick=async e=>{
+  e.preventDefault();
+  const email=$('email').value.trim().toLowerCase();
+  if(!email){$('authMessage').textContent='Enter your account email first, then select Forgot password.';$('authMessage').className='status error';$('email').focus();return}
+  forgot.textContent='Sending reset email…';forgot.style.pointerEvents='none';
+  try{
+   const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+   if(error)throw error;
+   $('authMessage').textContent='If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.';
+   $('authMessage').className='status ok';
+  }catch(err){$('authMessage').textContent=err.message||'Unable to send a password reset email.';$('authMessage').className='status error'}
+  finally{forgot.textContent='Forgot password?';forgot.style.pointerEvents='auto'}
+ };
+}
 
-$('authForm').onsubmit=async e=>{e.preventDefault();const button=$('authSubmit');button.disabled=true;button.textContent='Please wait…';$('authMessage').classList.add('hidden');try{const email=$('email').value.trim(),password=$('password').value,name=$('fullName').value.trim(),phone=($('phoneCode').value+($('phoneLocal').value||'').replace(/^0+/,''));if(authMode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});if(error)throw error;if(data.session){session=data.session;updateAuthHeader();await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:'NGN',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount()}else{$('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';$('authMessage').className='status ok'}}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;updateAuthHeader();await applyPendingReferral();close('authOverlay');toast('You are signed in.');showAccount()}}catch(err){$('authMessage').textContent=err.message||'Unable to complete sign in.';$('authMessage').className='status error'}finally{button.disabled=false;button.textContent=authMode==='signup'?'Create account':'Sign in'}};
-supabase.auth.onAuthStateChange((_event,s)=>{session=s;updateAuthHeader();if(s){applyPendingReferral();if($('pageAccount').classList.contains('active'))renderAccountPage();if($('pageOrders').classList.contains('active'))loadOrdersPage();}});
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ const button=$('authSubmit');
+ button.disabled=true;button.textContent='Please wait…';
+ $('authMessage').classList.add('hidden');
+ try{
+  const email=$('email').value.trim().toLowerCase();
+  const password=$('password').value;
+  const name=$('fullName').value.trim();
+  const phone=$('phoneCode').value+($('phoneLocal').value||'').replace(/^0+/,'');
+  if((authMode==='signup'||authMode==='reset')&&password.length<8)throw new Error('Your password must contain at least 8 characters.');
+  if(authMode==='reset'){
+   const {error}=await supabase.auth.updateUser({password});
+   if(error)throw error;
+   close('authOverlay');setAuthMode('signin');$('password').value='';
+   toast('Your password has been updated. Sign in with your new password.');
+  }else if(authMode==='signup'){
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+   if(error)throw error;
+   if(data.session){
+    session=data.session;updateAuthHeader();
+    const {error:profileError}=await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:'NGN',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});
+    if(profileError)console.warn('Profile details were not saved:',profileError.message);
+    await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount();
+   }else{
+    $('authMessage').textContent='Account created. Please check your email to confirm your address, then sign in.';
+    $('authMessage').className='status ok';
+   }
+  }else{
+   const {data,error}=await supabase.auth.signInWithPassword({email,password});
+   if(error){
+    if(error.message==='Invalid login credentials')throw new Error('The email or password does not match this account. Your account is still saved. Check your details or use Forgot password.');
+    throw error;
+   }
+   session=data.session;updateAuthHeader();await applyPendingReferral();
+   close('authOverlay');toast('You are signed in.');showAccount();
+  }
+ }catch(err){
+  $('authMessage').textContent=err.message||'Unable to complete this request.';
+  $('authMessage').className='status error';
+ }finally{
+  button.disabled=false;
+  button.textContent=authMode==='signup'?'Create account':authMode==='reset'?'Update password':'Sign in';
+ }
+};
+supabase.auth.onAuthStateChange((event,s)=>{
+ session=s;updateAuthHeader();
+ if(event==='PASSWORD_RECOVERY'){
+  setAuthMode('reset');
+  $('authMessage').textContent='Choose a new password for your VANTEX account.';
+  $('authMessage').className='status ok';
+  open('authOverlay');
+  return;
+ }
+ if(s){
+  applyPendingReferral();
+  if($('pageAccount').classList.contains('active'))renderAccountPage();
+  if($('pageOrders').classList.contains('active'))loadOrdersPage();
+  if($('pageTeams').classList.contains('active'))loadTeamsPage();
+ }
+});
 const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
 if(sessionError)console.warn('Unable to restore sign-in state:',sessionError.message);
 session=initial||null;
