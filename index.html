@@ -659,16 +659,16 @@ $('authForm').onsubmit=async e=>{
     if(error.message==='Invalid login credentials')throw new Error('The email or password does not match this account. Your account is still saved. Check your details or use Forgot password.');
     throw error;
    }
-   session=data.session;updateAuthHeader();
-   // Re-read the persisted session before changing screens; this avoids a stale in-memory auth state.
-   const {data:verifiedSession,error:verifyError}=await supabase.auth.getSession();
-   if(verifyError)throw verifyError;
-   if(!verifiedSession?.session?.user?.id)throw new Error('Your credentials were accepted, but your session could not be restored. Please try signing in once more.');
-   session=verifiedSession.session;
+   // signInWithPassword already returns the authenticated session.
+   // Do not call getSession() here: it can contend for the same auth lock while
+   // signInWithPassword is completing and leave the login modal open.
+   if(!data?.session?.user?.id)throw new Error('VANTEX received no active session from the sign-in service. Please try again.');
+   session=data.session;
+   updateAuthHeader();
    close('authOverlay');
    showVantexPage('Account');
    toast('Welcome back. Your account is now open.');
-   // Referral attribution is handled by the deferred auth listener after Supabase releases its auth lock.
+   // Referral attribution is handled asynchronously after the auth event returns.
   }
  }catch(err){
   $('authMessage').textContent=err.message||'Unable to complete this request.';
