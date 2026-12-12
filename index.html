@@ -229,6 +229,11 @@ body{background:#fff;color:var(--ink)}
 .bottom-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-direction:initial!important;justify-content:stretch!important;align-items:stretch!important}
 .bottom-nav-item{width:auto!important;max-width:none!important;min-width:0!important;flex:initial!important}
 
+
+.risk-disclosure{background:#fbfaf6;border-color:#e8e1cf;border-left-color:#c9a34a;color:#5d5a50}
+.risk-head b{color:#294538}.risk-head small{color:#77776c}.risk-shield{background:#f3efdf;color:#92732e}
+.risk-disclosure p{color:#66665c}
+
 </style>
 </head>
 <body>
@@ -244,9 +249,9 @@ body{background:#fff;color:var(--ink)}
 <div class="cycle-item"><span class="cycle-icon">▣</span><div><b>15-day capital maturity</b><small>Proposed maturity period, subject to approved terms</small></div></div>
 </section>
 <section class="risk-disclosure" aria-label="Important investment risk information">
-<div class="risk-head"><span class="risk-shield">!</span><div><b>Important information before you participate</b><small>Please read the risks and product terms carefully.</small></div></div>
-<p>VANTEX Global products are not a guaranteed source of income. Any investment or business participation can involve loss, including loss of some or all of the amount committed. Only consider using money you can afford to lose after meeting essential living costs and obligations. Do not borrow money or use emergency savings to participate.</p>
-<p>The proposed 24-hour earnings schedule is conditional on actual, verified available earnings; it is not a promise of daily profit. The proposed 15-day capital maturity is not a guarantee that funds will be returned on a particular date. Final terms, risks, fees, liquidity and regulatory status must be disclosed and verified before any product is offered.</p>
+<div class="risk-head"><span class="risk-shield">✓</span><div><b>A few helpful things to know</b><small>Clear information helps you make a confident, considered decision.</small></div></div>
+<p>At VANTEX Global, we believe in keeping product information straightforward. Before choosing a product, take a moment to review its details and select an amount that comfortably fits your personal budget.</p>
+<p>As with any financial opportunity, returns may vary and the amount committed may be at risk. Our proposed 24-hour earnings schedule is subject to verified available earnings, while the proposed 15-day capital maturity and all product terms remain subject to final confirmation. Please participate only when you understand the terms and are comfortable with the associated risks.</p>
 </section>
 <section class="earnings-calculator" aria-label="Illustrative earnings calculator">
 <div class="eyebrow">PLAN WITH CLEAR INFORMATION</div><h2>Illustrative earnings calculator</h2>
@@ -431,7 +436,10 @@ host.innerHTML=cart.map((x,i)=>'<div class="cart-line"><span><b>'+safe(x.name)+'
 host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});$('continueShopping').onclick=()=>navigatePage('Shop')}
 function navigatePage(name){showVantexPage(name)}
 // Keep a single authenticated user session while presenting each tab as its own independent screen.
-function showAccount(){showVantexPage('Account')}
+function showAccount(){
+ if(!session?.user?.id){setAuthMode('signin');open('authOverlay');return}
+ showVantexPage('Account');
+}
 
 // VANTEX transparent illustrative calculator: it never invents a rate or promises returns.
 function updateIllustrativeCalculator(){
@@ -469,6 +477,14 @@ async function loadTeamsPage(){
  if(error){host.innerHTML='<div class="page-empty">We could not verify referral eligibility. Please try again later.</div>';return}
  host.innerHTML=data?'<div class="page-empty"><h3>Your referral tools are available in Mine</h3><p>Open Mine to view your referral link and eligible sharing information.</p><button class="btn dark page-action" data-page="Account">Open Mine</button></div>':'<div class="page-empty"><h3>Referral sharing is not unlocked yet</h3><p>Complete an eligible product purchase and wait for its confirmation before sharing your personal referral link.</p></div>';
 }
+function showAccountLoadError(error){
+ console.error('VANTEX account page failed to load:',error);
+ const host=$('accountPageContent');
+ if(!host)return;
+ const email=session?.user?.email||'your account';
+ host.innerHTML='<div class="page-empty"><h3>You are signed in</h3><p>Your account session is active for '+safe(email)+'. Some account details could not be loaded just now. Please refresh this page or try again shortly.</p><button class="btn dark page-action" id="retryAccountLoad">Try again</button></div>';
+ $('retryAccountLoad').onclick=()=>renderAccountPage().catch(showAccountLoadError);
+}
 async function renderAccountPage(){
  const host=$('accountPageContent');
  if(!session){
@@ -477,9 +493,10 @@ async function renderAccountPage(){
   $('accountSignup').onclick=()=>{setAuthMode('signup');open('authOverlay')};
   return;
  }
- await applyPendingReferral();
- const {data:referralEligible,error:eligibilityError}=await supabase.rpc('is_referral_eligible');
  host.innerHTML='<p class="muted">Loading your profile and referral dashboard…</p>';
+ try{await applyPendingReferral()}catch(refErr){console.warn('Referral attribution is pending:',refErr)}
+ let referralEligible=false;
+ try{const result=await supabase.rpc('is_referral_eligible');if(!result.error)referralEligible=!!result.data;else console.warn('Referral eligibility unavailable:',result.error.message)}catch(refErr){console.warn('Referral eligibility unavailable:',refErr)}
  const [{data:p},{data:refs},{data:commissions},{data:withdrawals},{data:bank}] = await Promise.all([
   supabase.from('profiles').select('full_name,phone,preferred_currency,referral_code').eq('id',session.user.id).maybeSingle(),
   supabase.from('referrals').select('referred_user_id,created_at').eq('referrer_id',session.user.id).order('created_at',{ascending:false}).limit(50),
@@ -642,8 +659,16 @@ $('authForm').onsubmit=async e=>{
     if(error.message==='Invalid login credentials')throw new Error('The email or password does not match this account. Your account is still saved. Check your details or use Forgot password.');
     throw error;
    }
-   session=data.session;updateAuthHeader();await applyPendingReferral();
-   close('authOverlay');toast('You are signed in.');showAccount();
+   session=data.session;updateAuthHeader();
+   // Re-read the persisted session before changing screens; this avoids a stale in-memory auth state.
+   const {data:verifiedSession,error:verifyError}=await supabase.auth.getSession();
+   if(verifyError)throw verifyError;
+   if(!verifiedSession?.session?.user?.id)throw new Error('Your credentials were accepted, but your session could not be restored. Please try signing in once more.');
+   session=verifiedSession.session;
+   close('authOverlay');
+   showVantexPage('Account');
+   toast('Welcome back. Your account is now open.');
+   applyPendingReferral().catch(err=>console.warn('Referral setup:',err));
   }
  }catch(err){
   $('authMessage').textContent=err.message||'Unable to complete this request.';
@@ -663,10 +688,14 @@ supabase.auth.onAuthStateChange((event,s)=>{
   return;
  }
  if(s){
-  applyPendingReferral();
-  if($('pageAccount').classList.contains('active'))renderAccountPage();
-  if($('pageOrders').classList.contains('active'))loadOrdersPage();
-  if($('pageTeams').classList.contains('active'))loadTeamsPage();
+  if(event==='SIGNED_IN'&&!$('authOverlay').classList.contains('open')){
+   // Restore the signed-in destination if Supabase completes auth asynchronously.
+   showVantexPage('Account');
+  }
+  applyPendingReferral().catch(err=>console.warn('Referral attribution:',err));
+  if($('pageAccount').classList.contains('active'))renderAccountPage().catch(err=>showAccountLoadError(err));
+  if($('pageOrders').classList.contains('active'))loadOrdersPage().catch(err=>console.warn('Orders page:',err));
+  if($('pageTeams').classList.contains('active'))loadTeamsPage().catch(err=>console.warn('Teams page:',err));
  }
 });
 const {data:{session:initial},error:sessionError}=await supabase.auth.getSession();
