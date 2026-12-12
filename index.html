@@ -707,8 +707,10 @@ if(sessionError)console.warn('Unable to restore sign-in state:',sessionError.mes
 session=initial||null;
 if(session?.user?.id){const {data:languageProfile}=await supabase.from('profiles').select('preferred_language').eq('id',session.user.id).maybeSingle();if(languageProfile?.preferred_language&&languageSelect){languageSelect.value=languageProfile.preferred_language;applyLanguage(languageSelect.value)}}
 updateAuthHeader();
-window.addEventListener('focus',async()=>{const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()});
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden){const {data}=await supabase.auth.getSession();session=data?.session||null;updateAuthHeader()}});
+// Supabase's auth client manages token refresh and emits onAuthStateChange.
+// Avoid parallel getSession() calls on focus/visibility: on mobile Safari these
+// can race refresh-token rotation and revoke the active session.
+
 renderCart();
 const translateScript=document.createElement('script');translateScript.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';translateScript.async=true;document.head.appendChild(translateScript);
 </script>
