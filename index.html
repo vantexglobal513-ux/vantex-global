@@ -699,9 +699,10 @@ $('authForm').onsubmit=async e=>{
    session=data.session;
    updateAuthHeader();
    close('authOverlay');
+   // Navigate only from the successful password-login response, after the
+   // session has been saved. Render Mine once and keep it active.
    showVantexPage('Account');
    toast('Welcome back. Your account is now open.');
-   // Referral attribution is handled asynchronously after the auth event returns.
   }
  }catch(err){
   $('authMessage').textContent=err.message||'Unable to complete this request.';
@@ -726,20 +727,13 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   return;
  }
  if(nextSession){
-  // A successful sign-in always lands on Mine, even if the login form's
-  // submit handler and the auth event complete in a different order.
-  if(event==='SIGNED_IN'){
-   // Do not render the Account page inside Supabase's auth callback.
-   // renderAccountPage starts database requests; doing that while Supabase
-   // holds its auth lock can deadlock the first sign-in on mobile browsers.
-   close('authOverlay');
-   setTimeout(()=>{if(session?.user?.id)showVantexPage('Account')},0);
-  }
-  // Run all Supabase database work only after the auth callback has returned.
+  // The sign-in form owns navigation after it receives the password-login
+  // response. Never navigate from this callback: Safari can emit a second
+  // auth event during token persistence and race the page transition.
   setTimeout(()=>{
    if(!session?.user?.id)return;
-   applyPendingReferral().catch(err=>console.warn('Referral attribution:',err));
    if(event!=='SIGNED_IN'&&$('pageAccount').classList.contains('active'))renderAccountPage().catch(err=>showAccountLoadError(err));
+   applyPendingReferral().catch(err=>console.warn('Referral attribution:',err));
    if($('pageOrders').classList.contains('active'))loadOrdersPage().catch(err=>console.warn('Orders page:',err));
    if($('pageTeams').classList.contains('active'))loadTeamsPage().catch(err=>console.warn('Teams page:',err));
   },0);
