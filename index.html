@@ -281,10 +281,10 @@ body{background:#fff;color:var(--ink)}
 </section>
 <section class="invite-card"><div class="invite-icon">♧</div><div class="invite-copy"><h2>Invite to share</h2><p>Purchase an eligible VANTEX product to unlock referral sharing and view your invitation activity.</p></div><button class="invite-arrow" type="button" data-page="Teams" aria-label="Open Teams">›</button></section>
 <section class="section product-section" id="vantex-products"><div class="product-heading"><div><div class="eyebrow">VANTEX COLLECTION</div><h2>Explore Products</h2><p class="intro">Browse the available product categories and review each product's terms before participating.</p></div><span class="catalog-range">₦2,000 – ₦10,000,000</span></div>
-<div class="plan-tabs" role="tablist" aria-label="Product categories"><button type="button" class="plan-tab active" role="tab" aria-selected="true" data-plan-filter="all">All Products</button><button type="button" class="plan-tab" role="tab" aria-selected="false" data-plan-filter="vip">VIP Products</button><button type="button" class="plan-tab" role="tab" aria-selected="false" data-plan-filter="svip">SVIP Products</button></div>
-<div id="investmentProducts" class="investment-products"><div class="product-empty"><span class="empty-symbol">◇</span><h3>Product catalogue is being prepared</h3><p>Approved VIP and SVIP product options, prices and full terms will appear here once configured by VANTEX Global.</p><small>Product range under preparation: ₦2,000 to ₦10,000,000.</small></div></div><p class="catalog-note">No product purchase or investment activation is available yet. Product terms, risk disclosures and payment arrangements must be approved before activation.</p></section>
+<div class="product-heading"><p class="intro">See product names and prices before creating an account. Select Shop to browse all 100 listings.</p><button type="button" class="btn outline" data-page="Shop">View all products →</button></div>
+<div id="investmentProducts" class="investment-products"><div class="product-empty"><h3>Loading VANTEX products…</h3></div></div><p class="catalog-note">Prices are catalogue display prices. Supplier stock and exact product specifications must be confirmed before orders are accepted.</p></section>
 </div>
-<div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">The VIP and SVIP catalogue is being configured. Only approved products with complete terms will be published.</p><div class="page-panel"><div class="product-empty"><span class="empty-symbol">◇</span><h3>Product options coming soon</h3><p>Available product amounts will range from ₦2,000 to ₦10,000,000. Purchase controls will remain inactive until the product terms and payment process are approved.</p></div></div></section></div>
+<div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">Browse the VANTEX catalogue and view listed prices. Product orders will open when supplier stock, product terms and payment arrangements are verified.</p><div class="catalog-controls" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0"><input id="search" type="search" placeholder="Search products…" aria-label="Search products" style="min-width:0;padding:12px;border:1px solid #e5e5df;border-radius:9px"><select id="sortProducts" aria-label="Sort products" style="padding:12px;border:1px solid #e5e5df;border-radius:9px"><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div><div id="categories" class="category-chips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px"></div><p id="catalogStatus" class="muted" aria-live="polite">Loading catalogue…</p><div id="products" class="investment-products"></div></section></div>
 <div class="app-page" id="pageOrders"><section class="section page-shell"><div class="eyebrow">YOUR VANTEX ACTIVITY</div><h2>My Orders</h2><p class="intro">Track confirmed product purchases and their maturity information in one place.</p><div id="ordersPageContent" class="page-panel"><div class="page-empty">Your confirmed product records will appear here when the investment order system is connected.</div></div></section></div>
 <div class="app-page" id="pageTeams"><section class="section page-shell"><div class="eyebrow">INVITE TO SHARE</div><h2>Your Team</h2><p class="intro">Referral sharing is available only after an eligible product purchase has been confirmed.</p><div id="teamsPageContent" class="page-panel"><div class="page-empty">Sign in and complete an eligible confirmed product purchase to unlock your referral tools.</div></div></section></div>
 <div class="app-page" id="pageCart" style="display:none"><section class="section page-shell"><div class="eyebrow">YOUR SELECTION</div><h2>Cart</h2><p class="intro">Product checkout is not active yet.</p><div id="cartPageContent" class="page-panel"></div></section></div>
@@ -595,22 +595,36 @@ $('createAccountTop').onclick=()=>{setAuthMode('signup');$('authMessage').classL
 function setActiveNav(id){document.querySelectorAll('.bottom-nav-item').forEach(b=>b.classList.toggle('active',b.id===id))}
 
 function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
-function renderProducts(){
-const q=$('search').value.trim().toLowerCase();
-const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));
-const sort=$('sortProducts').value;rows.sort((a,b)=>a.name.localeCompare(b.name));
-$('catalogStatus').textContent=products.length+' products · supplier prices being verified';
-if(!rows.length){$('products').innerHTML='<div class="empty"><strong>'+(products.length?'No matching products':'Our catalogue is being prepared')+'</strong>'+(products.length?'Try another search or department.':'Product listings will appear here once the VANTEX team publishes verified stock and prices.')+'</div>';return}
-$('products').innerHTML=rows.map(p=>{
-const available=Number(p.stock_quantity)>0;
-const price=marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn);
-return '<article class="product">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:180px;background:#f5f3ed;display:grid;place-items:center;color:#c9a64d;font:28px Playfair Display">V</div>')+'<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">From '+new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(price)+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p><div class="muted">Indicative starting price only; confirm exact model, supplier and delivery before purchase.</div><div class="muted" style="margin:7px 0">'+(available?Number(p.stock_quantity)+' in stock':'Stock not yet confirmed')+'</div><button class="btn dark" style="width:100%" disabled>Ordering not yet available</button></div></article>'
-}).join('');
-prepareScrollAnimations(document);
-$('products').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.add);if(!p||Number(p.stock_quantity)<1)return;const item=cart.find(x=>x.id===p.id);if(item)item.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price_usd),qty:1});localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Added to your cart.')})
+function renderProductCards(rows){
+ return rows.map(p=>{
+  const price=marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn);
+  const priceLabel=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(price);
+  return '<article class="product">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:150px;background:#f5f3ed;display:grid;place-items:center;color:#c9a64a;font:28px Playfair Display">V</div>')+'<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p><div class="muted" style="margin:7px 0">Stock: supplier confirmation pending</div><button class="btn outline" style="width:100%" type="button" disabled>Ordering opens after stock verification</button></div></article>';
+ }).join('');
 }
-async function loadStore(){const [c,p,fx]=await Promise.all([supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),supabase.from('products').select('id,category_id,name,description,image_url,price_usd,stock_quantity').eq('is_active',true).order('price_usd',{ascending:true}).order('name',{ascending:true}),supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle()]);if(c.error)console.warn(c.error);if(fx.data?.units_per_usd)usdToNgn=Number(fx.data.units_per_usd);categories=c.data||[];products=p.data||[];renderCategories();renderProducts();if(p.error)$('catalogStatus').textContent='Catalogue connection unavailable';}
-$('search').addEventListener('input',renderProducts);$('sortProducts').addEventListener('change',renderProducts);
+function renderProducts(){
+ const q=$('search')?.value.trim().toLowerCase()||'';
+ const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));
+ const sort=$('sortProducts')?.value||'name';
+ rows.sort((a,b)=>sort==='price-low'?(Number(a.price_usd)-Number(b.price_usd)):sort==='price-high'?(Number(b.price_usd)-Number(a.price_usd)):a.name.localeCompare(b.name));
+ const status=$('catalogStatus');if(status)status.textContent=products.length+' products · prices displayed in NGN · stock verification pending';
+ const shop=$('products');if(shop)shop.innerHTML=rows.length?renderProductCards(rows):'<div class="empty"><strong>'+(products.length?'No matching products':'Catalogue could not be loaded')+'</strong>'+(products.length?'Try another search or department.':'Please refresh the page to try loading the catalogue again.')+'</div>';
+ const home=$('investmentProducts');if(home)home.innerHTML=products.length?renderProductCards(products.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';
+ prepareScrollAnimations(document);
+}
+async function loadStore(){
+ const [c,p,fx]=await Promise.all([
+  supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),
+  supabase.from('products').select('id,category_id,name,description,image_url,price_usd,stock_quantity').eq('is_active',true).order('name'),
+  supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle()
+ ]);
+ if(c.error)console.error('VANTEX category query failed:',c.error);
+ if(p.error)throw p.error;
+ if(fx.data?.units_per_usd)usdToNgn=Number(fx.data.units_per_usd);
+ categories=c.data||[];products=p.data||[];
+ renderCategories();renderProducts();
+}
+$('search')?.addEventListener('input',renderProducts);$('sortProducts')?.addEventListener('change',renderProducts);
 const passwordToggle=$('togglePassword');
 passwordToggle.addEventListener('click',()=>{
  const input=$('password'),show=input.type==='password';
