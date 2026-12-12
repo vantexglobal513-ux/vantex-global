@@ -234,6 +234,18 @@ body{background:#fff;color:var(--ink)}
 .risk-head b{color:#294538}.risk-head small{color:#77776c}.risk-shield{background:#f3efdf;color:#92732e}
 .risk-disclosure p{color:#66665c}
 
+/* Final five-tab navigation override: equal columns on every screen size. */
+.bottom-nav{
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ flex-direction:initial!important;
+ justify-content:stretch!important;
+ align-items:stretch!important;
+ gap:0!important;
+ width:100%!important;
+}
+.bottom-nav-item{min-width:0!important;width:100%!important;flex:initial!important}
+@media(max-width:620px){.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -302,7 +314,9 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
   persistSession:true,
   autoRefreshToken:true,
   detectSessionInUrl:true,
-  flowType:'implicit'
+  flowType:'pkce',
+  storageKey:'vantex-global-auth-v2',
+  storage:window.localStorage
  }
 });
 const $=id=>document.getElementById(id);
@@ -588,7 +602,8 @@ $('catalogStatus').textContent=products.length+' products · supplier prices bei
 if(!rows.length){$('products').innerHTML='<div class="empty"><strong>'+(products.length?'No matching products':'Our catalogue is being prepared')+'</strong>'+(products.length?'Try another search or department.':'Product listings will appear here once the VANTEX team publishes verified stock and prices.')+'</div>';return}
 $('products').innerHTML=rows.map(p=>{
 const available=Number(p.stock_quantity)>0;
-return '<article class="product">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:180px;background:#f5f3ed;display:grid;place-items:center;color:#c9a64d;font:28px Playfair Display">V</div>')+'<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">From '+new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(marketFromPrices[p.name]||5000)+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p><div class="muted">Indicative starting price only; confirm exact model, supplier and delivery before purchase.</div><div class="muted" style="margin:7px 0">'+(available?Number(p.stock_quantity)+' in stock':'Stock not yet confirmed')+'</div><button class="btn dark" style="width:100%" disabled>Ordering not yet available</button></div></article>'
+const price=marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn);
+return '<article class="product">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="height:180px;background:#f5f3ed;display:grid;place-items:center;color:#c9a64d;font:28px Playfair Display">V</div>')+'<div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">From '+new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(price)+'</div><p>'+safe(p.description||'Quality product from VANTEX GLOBAL.')+'</p><div class="muted">Indicative starting price only; confirm exact model, supplier and delivery before purchase.</div><div class="muted" style="margin:7px 0">'+(available?Number(p.stock_quantity)+' in stock':'Stock not yet confirmed')+'</div><button class="btn dark" style="width:100%" disabled>Ordering not yet available</button></div></article>'
 }).join('');
 prepareScrollAnimations(document);
 $('products').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.add);if(!p||Number(p.stock_quantity)<1)return;const item=cart.find(x=>x.id===p.id);if(item)item.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price_usd),qty:1});localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Added to your cart.')})
@@ -713,8 +728,11 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
   // A successful sign-in always lands on Mine, even if the login form's
   // submit handler and the auth event complete in a different order.
   if(event==='SIGNED_IN'){
+   // Do not render the Account page inside Supabase's auth callback.
+   // renderAccountPage starts database requests; doing that while Supabase
+   // holds its auth lock can deadlock the first sign-in on mobile browsers.
    close('authOverlay');
-   showVantexPage('Account');
+   setTimeout(()=>{if(session?.user?.id)showVantexPage('Account')},0);
   }
   // Run all Supabase database work only after the auth callback has returned.
   setTimeout(()=>{
