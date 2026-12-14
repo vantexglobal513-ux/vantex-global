@@ -632,7 +632,26 @@ document.addEventListener('submit',async event=>{
   button.disabled=false;button.textContent='Continue to secure payment';
  }
 });
-document.addEventListener('click',event=>{
+document.addEventListener('click',async event=>{
+ const buy=event.target.closest('[data-buy-product]');
+ if(buy){
+  event.preventDefault();
+  if(!session?.access_token){toast('Please sign in before purchasing.',true);setAuthMode('signin');open('authOverlay');return}
+  const product=products.find(x=>x.id===buy.dataset.buyProduct);
+  if(!product){toast('This product is no longer available. Refresh the catalogue and try again.',true);return}
+  buy.disabled=true;buy.textContent='Preparing Flutterwave checkout…';
+  try{
+   const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:[{product_id:product.id,quantity:1}],currency:storeCurrency}});
+   if(error)throw error;
+   if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
+   window.location.assign(data.checkout_url);
+  }catch(err){
+   console.error('Buy now checkout error:',err);
+   toast(err.message||'Could not start Flutterwave checkout.',true);
+   buy.disabled=false;buy.textContent='Buy digital product · Pay now';
+  }
+  return;
+ }
  const add=event.target.closest('[data-add-product]');
  if(add){
   const p=products.find(x=>x.id===add.dataset.addProduct);if(!p)return;
@@ -1139,7 +1158,7 @@ function renderProductCards(rows){
    name.match(/home|furniture|bed|kitchen|freezer|air conditioner/)?'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900&auto=format&fit=crop&q=80':
    'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900&auto=format&fit=crop&q=80';
   const photo=p.image_url||fallback;
-  const action='<button class="btn outline" style="width:100%;margin-top:10px" type="button" data-add-product="'+p.id+'">Buy digital product</button>';
+  const action='<button class="btn dark" style="width:100%;margin-top:10px" type="button" data-buy-product="'+p.id+'">Buy digital product · Pay now</button><button class="btn outline" style="width:100%;margin-top:8px" type="button" data-add-product="'+p.id+'">Add to cart</button>';
   return '<article class="product"><div class="product-photo"><img src="'+safe(photo)+'" data-fallback="'+safe(fallback)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Digital product opportunity from VANTEX MERIDIAN GLOBAL.')+'</p><span class="stock-pill in-stock">Online product · '+storeCurrency+'</span>'+action+'</div></article>';
  }).join('');
 }
