@@ -1242,7 +1242,7 @@ $('authForm').onsubmit=async e=>{
   const password=$('password').value;
   const name=$('fullName').value.trim();
   const phone=$('phoneCode').value+($('phoneLocal').value||'').replace(/^0+/,'');
-  if((authMode==='signup'||authMode==='reset')&&password.length<8)throw new Error('Your password must contain at least 8 characters.');
+  if((authMode==='signup'||authMode==='reset')&&(password.length<8||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[^A-Za-z0-9]/.test(password)))throw new Error('Use at least 8 characters, including an uppercase letter, a lowercase letter, a number and a symbol.');
   if(authMode==='reset'){
    const {error}=await supabase.auth.updateUser({password});
    if(error)throw error;
