@@ -821,7 +821,7 @@ async function renderAccountPage(){
  const p=profileResult.data, refs=refResult.data||[], commissions=commissionResult.data||[], withdrawals=refWithdrawalResult.data||[], bank=bankResult.data;
  const walletLedger=walletLedgerResult.data||[], fundingRequests=fundingResult.data||[], walletWithdrawalRequests=walletWithdrawalResult.data||[];
  const walletSummary=walletSummaryResult.data||{};
- const walletBalance=Number(walletSummary.available_balance??walletBalanceResult.data??0), walletBalanceError=walletBalanceResult.error||walletSummaryResult.error;
+ const walletBalance=Number(walletSummary.available_balance??walletBalanceResult.data??0), walletBalanceError=walletBalanceResult.error;
  const walletDeposits=Number(walletSummary.total_deposits||0), walletBonus=Math.max(0,Number(walletSummary.welcome_bonus||0)), walletDebits=Number(walletSummary.total_withdrawn||0);
  const walletAdmin=['admin','super_admin'].includes(adminResult.data?.role||'');
  let adminFundingRequests=[],adminWithdrawalRequests=[],adminProducts=[],adminDashboard=null;
