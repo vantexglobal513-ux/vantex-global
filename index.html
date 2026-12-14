@@ -762,7 +762,7 @@ function renderCart(){
  }).join('')+
  '<div class="cart-line"><b>Total</b><b>'+formatStoreMoney(subtotal)+'</b></div>'+
  '<label class="field"><span>Display and payment currency</span><select id="productCurrencySelect">'+currencyOptions+'</select></label>'+
- '<div class="status"><b>₦1,000 first-purchase bonus:</b> Credited once per account after the first successfully confirmed product order. It is added to your wallet and is not credited for an incomplete or failed order.</div>'+(validCart?'':'<div class="status" role="alert">One or more items do not have verified available stock. Checkout is disabled until the product availability is confirmed.</div>')+
+ '<div class="status"><b>₦1,000 first-purchase bonus:</b> Credited once per account after the first successfully confirmed product order. It is added to your wallet and is not credited for an incomplete or failed order.</div>'+(validCart?'':'<div class="status" role="alert">One or more selected digital products have an invalid price. Please remove the item and try again.</div>')+
  '<form id="productCheckoutForm" style="margin-top:18px">'+
  '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Choose how to pay</h3>'+
  '<p class="muted">Flutterwave checkout charges the currency shown above where supported. Available payment methods depend on your country, currency and approved merchant settings.</p>'+
@@ -779,7 +779,7 @@ function renderCart(){
    if(!walletButton.isConnected)return;
    const available=Number(data?.available_balance||0);
    walletButton.disabled=!!error||!session?.user?.id||!validCart||walletTotalNgn<=0||available<walletTotalNgn;
-   walletButton.textContent='Pay from wallet · '+formatNGN(available);
+   walletButton.textContent=available>=walletTotalNgn?'Pay from wallet · '+formatNGN(walletTotalNgn)+' (balance '+formatNGN(available)+')':'Insufficient wallet balance · '+formatNGN(available);
    walletButton.title=available<walletTotalNgn?'Insufficient wallet balance. Use card/bank transfer or fund your wallet.':'Pay securely from your NGN wallet';
   }).catch(()=>{if(walletButton.isConnected){walletButton.disabled=true;walletButton.textContent='Wallet balance unavailable'}});
   walletButton.onclick=async()=>{
