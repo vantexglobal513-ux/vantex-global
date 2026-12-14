@@ -616,7 +616,7 @@ document.addEventListener('submit',async event=>{
    if(error)throw error;
    if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
    window.location.assign(data.checkout_url);
-  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Pay with Flutterwave'}
+  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Pay by card or bank transfer'}
   return;
  }
  if(event.target?.id!=='walletTopupForm')return;
@@ -753,6 +753,7 @@ function renderCart(){
   $('continueShopping').onclick=()=>navigatePage('Shop');return;
  }
  const subtotal=cart.reduce((n,x)=>n+(productAmount(products.find(p=>p.id===x.id)||x)*Number(x.qty||0)),0);
+ const walletTotalNgn=cart.reduce((n,x)=>n+(Number((products.find(p=>p.id===x.id)||x).price_ngn||0)*Number(x.qty||0)),0);
  const validCart=cart.every(x=>{const p=products.find(p=>p.id===x.id)||x;return !!x.id&&productAmount(p)>0});
  const currencyOptions=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'].filter(code=>code==='NGN'||code==='USD'||Number(storeRates[code])>0).map(code=>'<option value="'+code+'" '+(code===storeCurrency?'selected':'')+'>'+code+'</option>').join('');
  host.innerHTML=cart.map((x,i)=>{
@@ -765,8 +766,8 @@ function renderCart(){
  '<form id="productCheckoutForm" style="margin-top:18px">'+
  '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Choose how to pay</h3>'+
  '<p class="muted">Flutterwave checkout charges the currency shown above where supported. Available payment methods depend on your country, currency and approved merchant settings.</p>'+
- '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Pay with Flutterwave</button>'+
- (storeCurrency==='NGN'?'<button class="btn outline page-action" id="walletProductPurchase" type="button" '+(!validCart?'disabled':'')+'>Pay from VANTEX wallet</button>':'')+
+ '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Pay by card or bank transfer</button>'+
+ '<button class="btn outline page-action" id="walletProductPurchase" type="button" '+(!validCart?'disabled':'')+'>Pay from VANTEX wallet (NGN)</button>'+
  '<button class="btn quiet page-action" type="button" id="continueShopping">Continue shopping</button></form>';
  host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});
  $('continueShopping').onclick=()=>navigatePage('Shop');
@@ -777,9 +778,9 @@ function renderCart(){
   supabase.rpc('wallet_account_summary',{p_user_id:session?.user?.id}).then(({data,error})=>{
    if(!walletButton.isConnected)return;
    const available=Number(data?.available_balance||0);
-   walletButton.disabled=!!error||!session?.user?.id||!validCart||available<subtotal;
+   walletButton.disabled=!!error||!session?.user?.id||!validCart||walletTotalNgn<=0||available<walletTotalNgn;
    walletButton.textContent='Pay from wallet · '+formatNGN(available);
-   walletButton.title=available<subtotal?'Insufficient wallet balance for this order':'Pay securely from your NGN wallet';
+   walletButton.title=available<walletTotalNgn?'Insufficient wallet balance. Use card/bank transfer or fund your wallet.':'Pay securely from your NGN wallet';
   }).catch(()=>{if(walletButton.isConnected){walletButton.disabled=true;walletButton.textContent='Wallet balance unavailable'}});
   walletButton.onclick=async()=>{
    if(!session?.access_token){toast('Please sign in before purchasing.',true);return}
