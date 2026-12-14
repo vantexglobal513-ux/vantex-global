@@ -677,10 +677,15 @@ async function renderHomeWalletHero(){
  welcome.hidden=true;wallet.hidden=false;
  $('homeWalletBalance').textContent='Loading balance…';
  try{
-  const {data:summary,error}=await supabase.rpc('wallet_account_summary',{p_user_id:session.user.id});
-  if(error)throw error;
-  const amount=Number(summary?.available_balance||0);
-  const bonus=Number(summary?.welcome_bonus||0);
+  let {data:summary,error}=await supabase.rpc('wallet_account_summary',{p_user_id:session.user.id});
+  if(error||!summary){
+   console.warn('Wallet summary RPC unavailable; trying the balance fallback:',error?.message);
+   const fallback=await supabase.rpc('wallet_available_balance',{p_user_id:session.user.id});
+   if(fallback.error)throw fallback.error;
+   summary={available_balance:fallback.data,welcome_bonus:0,pending_withdrawals:0};
+  }
+  const amount=Number(summary?.available_balance??0);
+  const bonus=Number(summary?.welcome_bonus??0);
   $('homeWalletBalance').textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
   $('homeWalletNote').textContent=amount>0?'This is your verified available wallet balance. Pending withdrawals are already reserved.':'Your verified wallet balance will update after a top-up or qualifying credit is confirmed.';
   $('homeWalletPending').textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(summary?.pending_withdrawals||0));
@@ -873,8 +878,11 @@ async function renderAccountPage(){
  const p=profileResult.data, refs=refResult.data||[], commissions=commissionResult.data||[], withdrawals=refWithdrawalResult.data||[], walletBankAccount=walletBankResult.data;
  const walletLedger=walletLedgerResult.data||[], fundingRequests=fundingResult.data||[], walletWithdrawalRequests=walletWithdrawalResult.data||[];
  const walletSummary=walletSummaryResult.data||{};
- const walletBalance=Number(walletSummary.available_balance??walletBalanceResult.data??0), walletBalanceError=walletBalanceResult.error;
- const walletDeposits=Number(walletSummary.total_deposits||0), walletBonus=Math.max(0,Number(walletSummary.welcome_bonus||0)), walletDebits=Number(walletSummary.total_withdrawn||0);
+ const walletBalance=Number(walletSummary.available_balance??walletBalanceResult.data??0);
+ const walletBalanceError=!!(walletSummaryResult.error&&walletBalanceResult.error);
+ const walletDeposits=Number(walletSummary.total_deposits??walletLedger.filter(x=>x.source==='top_up'&&x.entry_type==='credit').reduce((n,x)=>n+Number(x.amount_ngn||0),0));
+ const walletBonus=Math.max(0,Number(walletSummary.welcome_bonus??walletLedger.filter(x=>x.source==='welcome_bonus').reduce((n,x)=>n+(x.entry_type==='credit'?1:-1)*Number(x.amount_ngn||0),0)));
+ const walletDebits=Number(walletSummary.total_withdrawn??walletLedger.filter(x=>x.source==='withdrawal'&&x.entry_type==='debit').reduce((n,x)=>n+Number(x.amount_ngn||0),0));
  const walletAdmin=['admin','super_admin'].includes(adminResult.data?.role||'');
  let adminFundingRequests=[],adminWithdrawalRequests=[],adminProducts=[],adminDashboard=null;
  if(walletAdmin){
