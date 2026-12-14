@@ -11,18 +11,22 @@
 <meta property="og:site_name" content="VANTEX GLOBAL">
 <meta property="og:title" content="VANTEX GLOBAL — Explore Opportunities">
 <meta property="og:description" content="Explore VANTEX products, manage your account and follow your activity in one place.">
-<meta property="og:url" content="https://vantex-global-ten.vercel.app/">
-<meta property="og:image" content="https://vantex-global-ten.vercel.app/vantex-logo.svg">
-<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:url" content="https://vantexmeridianglobal.com/">
+<meta property="og:image" content="https://vantexmeridianglobal.com/vantex-social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VANTEX GLOBAL gold logo on a deep emerald background">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://vantexmeridianglobal.com/">
 <meta name="twitter:title" content="VANTEX GLOBAL — Shop Beyond Borders">
 <meta name="twitter:description" content="Explore VANTEX products and manage your account.">
-<meta name="twitter:image" content="https://vantex-global-ten.vercel.app/vantex-logo.svg">
+<meta name="twitter:image" content="https://vantexmeridianglobal.com/vantex-social-preview.png">
 <title>VANTEX GLOBAL — Shop Beyond Borders</title>
 <link rel="icon" type="image/svg+xml" href="/vantex-logo.svg">
 <link rel="shortcut icon" href="/vantex-logo.svg">
-<link rel="apple-touch-icon" href="/vantex-logo.svg">
+<link rel="apple-touch-icon" href="/vantex-app-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/vantex-app-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -384,6 +388,26 @@ body{background:#fff;color:var(--ink)}
 @media(hover:hover){.product:hover{transform:translateY(-5px)!important;box-shadow:0 8px 0 #c8d7c9,0 17px 28px rgba(7,59,46,.16),inset 0 1px 0 #fff!important}.product:hover .product-photo img{transform:scale(1.045);filter:saturate(1.04)}}
 @media(max-width:620px){.wallet-hero{padding:18px 17px;border-radius:18px}.wallet-account-panel,.wallet-admin-panel{padding:14px;margin:20px 0}.wallet-account-columns{grid-template-columns:1fr}.wallet-account-stats{gap:6px}.wallet-account-stats>div{padding:9px 7px}.wallet-account-stats b{font-size:10px}.wallet-account-stats small{font-size:8px}.wallet-account-amount{font-size:28px}.wallet-admin-row{display:block}.wallet-admin-actions{justify-content:flex-start;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.product,.product-photo img{transition:none!important}}
+.admin-dashboard{margin:26px 0;padding:20px;border:1px solid #d9e4d9;border-radius:18px;background:linear-gradient(180deg,#fff,#f8fbf7);box-shadow:0 8px 24px rgba(7,59,46,.07)}
+.admin-dashboard h3{font:700 22px "Playfair Display",serif;color:var(--forest);margin:5px 0 8px}
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.admin-metric{padding:13px;border:1px solid #e5ebe3;border-radius:12px;background:#fff;min-width:0}
+.admin-metric b{display:block;font-size:18px;color:#174c39;overflow-wrap:anywhere}
+.admin-metric small{display:block;font-size:10px;color:#778278;margin-top:4px}
+.admin-product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;padding:15px;border:1px solid #e4eae2;border-radius:12px;background:#fff}
+.admin-product-form .field{margin:0}
+.admin-product-form .wide{grid-column:1/-1}
+.admin-product-list{max-height:430px;overflow:auto;border:1px solid #e5ebe3;border-radius:12px;background:#fff}
+.admin-product-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #edf0eb;font-size:11px}
+.admin-product-row img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#f2f4ef}
+.admin-product-row b{display:block;color:#174c39;overflow-wrap:anywhere}
+.admin-product-row small{display:block;color:#7b867c;margin-top:3px}
+.admin-product-row button,.admin-image-fail button{border:1px solid #cbd8ca;background:#fff;border-radius:7px;padding:7px 10px;color:#174c39;font-size:10px;font-weight:700}
+.admin-order-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0eb;font-size:11px}
+.admin-order-row small{display:block;color:#7b867c;margin-top:3px}
+.admin-image-fail{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0eb;font-size:11px}
+.admin-scan-result{margin-top:12px;padding:12px;border-radius:10px;background:#f5f7f2;color:#42544a;font-size:11px;line-height:1.6}
+@media(max-width:620px){.admin-dashboard{padding:14px}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-product-form{grid-template-columns:1fr}.admin-product-form .wide{grid-column:auto}.admin-product-row{grid-template-columns:42px minmax(0,1fr) auto}.admin-product-row img{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -710,14 +734,20 @@ async function renderAccountPage(){
  const walletLedger=walletLedgerResult.data||[], fundingRequests=fundingResult.data||[], walletWithdrawalRequests=walletWithdrawalResult.data||[];
  const walletBalance=Number(walletBalanceResult.data||0), walletBalanceError=walletBalanceResult.error;
  const walletAdmin=['admin','super_admin'].includes(adminResult.data?.role||'');
- let adminFundingRequests=[],adminWithdrawalRequests=[];
+ let adminFundingRequests=[],adminWithdrawalRequests=[],adminProducts=[],adminDashboard=null;
  if(walletAdmin){
-  const [adminFundingResult,adminWithdrawalResult]=await Promise.all([
+  const [adminFundingResult,adminWithdrawalResult,adminDashboardResult,adminProductsResult]=await Promise.all([
    supabase.from('wallet_funding_requests').select('id,user_id,amount_ngn,status,payment_reference,created_at').order('created_at',{ascending:false}).limit(100),
-   supabase.from('wallet_withdrawal_requests').select('id,user_id,amount_ngn,bank_name,account_name,account_number,status,created_at').order('created_at',{ascending:false}).limit(100)
+   supabase.from('wallet_withdrawal_requests').select('id,user_id,amount_ngn,bank_name,account_name,account_number,status,created_at').order('created_at',{ascending:false}).limit(100),
+   supabase.rpc('vantex_admin_dashboard'),
+   supabase.from('products').select('id,category_id,name,slug,description,image_url,price_usd,stock_quantity,is_active').order('name')
   ]);
   adminFundingRequests=adminFundingResult.data||[];
   adminWithdrawalRequests=adminWithdrawalResult.data||[];
+  if(adminDashboardResult.error)console.warn('Admin overview could not load:',adminDashboardResult.error.message);
+  if(adminProductsResult.error)console.warn('Admin catalogue could not load:',adminProductsResult.error.message);
+  adminDashboard=adminDashboardResult.data||null;
+  adminProducts=adminProductsResult.data||[];
  }
  const code=referralEligible?(p?.referral_code||''):'';
  const shareUrl=code?location.origin+location.pathname+'?ref='+encodeURIComponent(code):'';
@@ -745,11 +775,16 @@ async function renderAccountPage(){
  }).join(''):'<div class="wallet-empty">No withdrawal requests to review.</div>';
  const adminWalletHtml=walletAdmin?'<section class="wallet-admin-panel"><div class="eyebrow">SUPER ADMIN</div><h3>Wallet request approvals</h3><p>Confirm a top-up only after independently verifying that the payment was received. Mark a withdrawal paid only after the bank payout is completed and its reference is available.</p><h4>Funding requests</h4>'+adminFundingHtml+'<h4>Withdrawal requests</h4>'+adminWithdrawalHtml+'</section>':'';
 
+ const adminOrderRows=(adminDashboard?.orders||[]).slice(0,10).map(o=>'<div class="admin-order-row"><div><b>'+safe(o.order_number||'Order')+'</b><small>'+safe(o.customer_name||'Customer')+' · '+new Date(o.created_at).toLocaleDateString()+' · '+safe(o.order_status||'pending')+'</small></div><b>US$ '+Number(o.order_total_usd||0).toFixed(2)+'</b></div>').join('')||'<div class="wallet-empty">No orders have been placed yet.</div>';
+ const adminCategoryOptions=categories.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+'</option>').join('');
+ const adminProductRows=adminProducts.map(p=>'<div class="admin-product-row" data-admin-product-row="'+safe(p.id)+'" data-admin-search="'+safe((p.name+' '+(p.description||'')).toLowerCase())+'"><img src="'+safe(p.image_url||'')+'" alt="" loading="lazy" onerror="this.style.opacity=.2"><div><b>'+safe(p.name)+'</b><small>US$ '+Number(p.price_usd||0).toFixed(2)+' · '+(p.is_active?'Active':'Hidden')+' · Stock '+Number(p.stock_quantity||0)+'</small></div><button type="button" data-admin-edit-product="'+safe(p.id)+'">Edit</button></div>').join('')||'<div class="wallet-empty">No products found.</div>';
+ const adminDashboardHtml=walletAdmin?'<section class="admin-dashboard" id="vantexAdminDashboard"><div class="eyebrow">VANTEX GLOBAL · ADMINISTRATION</div><h3>Administrator dashboard</h3><p class="wallet-hint">Manage the product catalogue and monitor customer activity. Financial approvals remain in the separate protected wallet section below.</p><div class="admin-metrics"><div class="admin-metric"><b>'+Number(adminDashboard?.customer_count||0).toLocaleString()+'</b><small>Registered customers</small></div><div class="admin-metric"><b>'+Number(adminDashboard?.order_count||0).toLocaleString()+'</b><small>Total orders</small></div><div class="admin-metric"><b>'+Number(adminDashboard?.paid_order_count||0).toLocaleString()+'</b><small>Paid orders</small></div><div class="admin-metric"><b>US$ '+Number(adminDashboard?.confirmed_revenue_usd||0).toFixed(2)+'</b><small>Confirmed revenue</small></div></div><h4>Product catalogue management</h4><p class="wallet-hint">Add products, update descriptions, prices, stock and image links, or hide products from the public shop. Existing product records are preserved.</p><form id="adminProductForm" class="admin-product-form"><input id="adminProductId" type="hidden"><label class="field"><span>Product name</span><input id="adminProductName" required maxlength="160" placeholder="Product name"></label><label class="field"><span>Category</span><select id="adminProductCategory"><option value="">Choose category</option>'+adminCategoryOptions+'</select></label><label class="field wide"><span>Description</span><textarea id="adminProductDescription" rows="2" maxlength="2000" placeholder="Product description"></textarea></label><label class="field"><span>Price (USD)</span><input id="adminProductPrice" type="number" min="2" max="10000000" step="0.01" required></label><label class="field"><span>Stock quantity</span><input id="adminProductStock" type="number" min="0" step="1" value="0" required></label><label class="field wide"><span>Product image URL (HTTPS)</span><input id="adminProductImage" type="url" required placeholder="https://..."></label><label class="field wide" style="display:flex;align-items:center;gap:8px"><input id="adminProductActive" type="checkbox" checked style="width:auto"> <span>Visible in public catalogue</span></label><div class="wide" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark" type="submit" id="adminProductSave">Save product</button><button class="btn outline" type="button" id="adminProductNew">Add new product</button></div></form><div class="toolbar" style="margin:12px 0"><input id="adminProductSearch" class="search" placeholder="Search catalogue products" aria-label="Search admin products"><button type="button" class="btn outline" id="adminImageScan">Scan image links</button></div><div class="admin-product-list" id="adminProductList">'+adminProductRows+'</div><div class="admin-scan-result" id="adminImageScanResult" aria-live="polite">Image scan has not been run. It checks whether the product image links can load in your browser.</div><h4 style="margin-top:22px">Recent orders</h4>'+adminOrderRows+'</section>':'';
+
  host.innerHTML='<div class="status">Signed in as <b>'+safe(session.user.email)+'</b></div>'+
  '<label class="field"><span>Full name</span><input id="profileName" value="'+safe(p?.full_name||'')+'"></label>'+
  '<label class="field"><span>Phone</span><input id="profilePhone" value="'+safe(p?.phone||'')+'"></label>'+
  '<label class="field"><span>Preferred currency</span><select id="profileCurrency"><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollar</option></select></label>'+
- '<button class="btn dark" id="saveProfile">Save profile</button>'+walletHtml+adminWalletHtml+
+ '<button class="btn dark" id="saveProfile">Save profile</button>'+walletHtml+adminDashboardHtml+adminWalletHtml+
  '<div style="margin-top:28px;padding-top:22px;border-top:1px solid var(--line)"><div class="eyebrow">VANTEX REFERRALS</div><h3 style="font:700 24px Playfair Display;color:var(--forest);margin:8px 0">Your referral dashboard</h3>'+(referralEligible?'<p class="muted">You are eligible to share products. Earn a 20% referral commission when someone you invite completes a successful, confirmed product purchase.</p>':'<div class="status" style="margin:12px 0">Referral sharing is locked. Complete at least one successful, confirmed product purchase to unlock your personal referral link and sharing tools.</div>')+
  '<div class="feature-grid" style="grid-template-columns:repeat(3,1fr);margin:18px 0"><div class="feature"><b>'+ (refs||[]).length +'</b><p>People invited</p></div><div class="feature"><b>US$ '+earned.toFixed(2)+'</b><p>Available commission</p></div><div class="feature"><b>US$ '+total.toFixed(2)+'</b><p>Total earned</p></div></div>'+
  (referralEligible?'<label class="field"><span>Your personal referral link</span><input id="referralLink" readonly value="'+safe(shareUrl)+'"></label><button class="btn dark" id="copyReferralLink" '+(!shareUrl?'disabled':'')+'>Copy referral link</button>':'')+
@@ -770,6 +805,61 @@ async function renderAccountPage(){
  '<p class="muted" style="margin-top:16px">Commissions are credited only when a payment record is marked paid/successful by the trusted payment process. Refunds and chargebacks reverse unpaid commissions. VANTEX checkout and automatic bank payouts are not yet connected.</p></div>'+
  '<button class="btn outline" id="signOutPage" style="margin-top:22px">Sign out</button>';
  if(p?.preferred_currency)$('profileCurrency').value=p.preferred_currency;
+ const adminProductForm=$('adminProductForm');
+ if(adminProductForm){
+  const resetAdminProductForm=()=>{
+   adminProductForm.reset();$('adminProductId').value='';$('adminProductStock').value='0';$('adminProductActive').checked=true;$('adminProductSave').textContent='Save product';
+  };
+  $('adminProductNew').onclick=()=>{resetAdminProductForm();$('adminProductForm').scrollIntoView({behavior:'smooth',block:'center'});};
+  document.querySelectorAll('[data-admin-edit-product]').forEach(button=>button.addEventListener('click',()=>{
+   const product=adminProducts.find(p=>p.id===button.dataset.adminEditProduct);if(!product)return;
+   $('adminProductId').value=product.id;$('adminProductName').value=product.name||'';$('adminProductCategory').value=product.category_id||'';$('adminProductDescription').value=product.description||'';$('adminProductPrice').value=Number(product.price_usd||0);$('adminProductStock').value=Number(product.stock_quantity||0);$('adminProductImage').value=product.image_url||'';$('adminProductActive').checked=!!product.is_active;$('adminProductSave').textContent='Update product';$('adminProductForm').scrollIntoView({behavior:'smooth',block:'center'});
+  }));
+  $('adminProductSearch').oninput=()=>{
+   const q=$('adminProductSearch').value.trim().toLowerCase();
+   document.querySelectorAll('[data-admin-product-row]').forEach(row=>{row.hidden=!row.dataset.adminSearch.includes(q)});
+  };
+  adminProductForm.onsubmit=async e=>{
+   e.preventDefault();const button=$('adminProductSave');if(button.disabled)return;
+   const id=$('adminProductId').value||null,name=$('adminProductName').value.trim(),imageUrl=$('adminProductImage').value.trim(),price=Number($('adminProductPrice').value),stock=Number($('adminProductStock').value);
+   let parsedUrl;try{parsedUrl=new URL(imageUrl)}catch(_){toast('Enter a valid product image URL.',true);return}
+   if(parsedUrl.protocol!=='https:'){toast('Product image links must use HTTPS.',true);return}
+   if(!name||!Number.isFinite(price)||price<2||price>10000000||!Number.isInteger(stock)||stock<0){toast('Check the product name, price and stock quantity.',true);return}
+   const current=adminProducts.find(p=>p.id===id);
+   const slug=current?.slug||(name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110)||'product')+'-'+crypto.randomUUID().slice(0,8);
+   const payload={name,slug,category_id:$('adminProductCategory').value||null,description:$('adminProductDescription').value.trim(),image_url:imageUrl,price_usd:price,stock_quantity:stock,is_active:$('adminProductActive').checked,updated_at:new Date().toISOString()};
+   button.disabled=true;button.textContent='Saving…';
+   try{
+    const result=id?await supabase.from('products').update(payload).eq('id',id).select('id').single():await supabase.from('products').insert(payload).select('id').single();
+    if(result.error)throw result.error;
+    toast(id?'Product updated.':'New product added.');
+    await loadStore();await renderAccountPage();
+   }catch(err){toast(err.message||'Could not save product.',true);button.disabled=false;button.textContent=id?'Update product':'Save product'}
+  };
+  $('adminImageScan').onclick=async()=>{
+   const button=$('adminImageScan'),result=$('adminImageScanResult');button.disabled=true;button.textContent='Scanning…';result.textContent='Checking product image links…';
+   const failures=[];
+   const checkImage=url=>new Promise(resolve=>{
+    const image=new Image();let finished=false;const finish=ok=>{if(finished)return;finished=true;clearTimeout(timer);resolve(ok)};
+    const timer=setTimeout(()=>finish(false),6000);image.onload=()=>finish(true);image.onerror=()=>finish(false);image.src=url||'';
+   });
+   try{
+    for(let i=0;i<adminProducts.length;i+=12){
+     const batch=adminProducts.slice(i,i+12);
+     const checks=await Promise.all(batch.map(async p=>({product:p,ok:p.image_url?await checkImage(p.image_url):false})));
+     checks.forEach(x=>{if(!x.ok)failures.push(x.product)});
+     result.textContent='Checked '+Math.min(i+batch.length,adminProducts.length)+' of '+adminProducts.length+' products…';
+    }
+    result.innerHTML='<b>Image scan complete:</b> '+(adminProducts.length-failures.length)+' image links loaded; '+failures.length+' need attention.'+(failures.length?'<div style="margin-top:8px">'+failures.map(p=>'<div class="admin-image-fail"><span>'+safe(p.name)+'</span><button type="button" data-admin-edit-product="'+safe(p.id)+'">Fix image</button></div>').join('')+'</div>':'');
+    result.querySelectorAll('[data-admin-edit-product]').forEach(button=>button.addEventListener('click',()=>{
+     const p=adminProducts.find(x=>x.id===button.dataset.adminEditProduct);if(!p)return;
+     $('adminProductId').value=p.id;$('adminProductName').value=p.name||'';$('adminProductCategory').value=p.category_id||'';$('adminProductDescription').value=p.description||'';$('adminProductPrice').value=Number(p.price_usd||0);$('adminProductStock').value=Number(p.stock_quantity||0);$('adminProductImage').value=p.image_url||'';$('adminProductActive').checked=!!p.is_active;$('adminProductSave').textContent='Update product';$('adminProductForm').scrollIntoView({behavior:'smooth',block:'center'});
+    }));
+   }catch(err){result.textContent='Image scan could not finish: '+(err.message||'Please try again.')}
+   finally{button.disabled=false;button.textContent='Scan image links'}
+  };
+ }
+
  $('saveProfile').onclick=async()=>{const {error}=await supabase.from('profiles').upsert({id:session.user.id,full_name:$('profileName').value.trim(),phone:$('profilePhone').value.trim(),preferred_currency:$('profileCurrency').value,preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en',updated_at:new Date().toISOString()});if(error)toast(error.message,true);else toast('Profile updated.')};
  const copyReferralButton=$('copyReferralLink');if(copyReferralButton)copyReferralButton.onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);toast('Referral link copied.')}catch(e){$('referralLink').select();toast('Select and copy your referral link.',true)}};
  $('saveReferralBank').onclick=async()=>{const payload={user_id:session.user.id,account_name:$('refBankName').value.trim(),bank_name:$('refBank').value.trim(),account_number:$('refAccount').value.trim(),updated_at:new Date().toISOString()};if(!payload.account_name||!payload.bank_name||!/^\d{8,20}$/.test(payload.account_number)){toast('Enter a valid account name, bank and account number.',true);return}const {error}=await supabase.from('referral_bank_accounts').upsert(payload);if(error)toast(error.message,true);else toast('Bank details saved securely to your account.')};
