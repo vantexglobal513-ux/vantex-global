@@ -603,11 +603,11 @@ document.addEventListener('submit',async event=>{
   if(!cart.length||!cart.every(x=>x.id&&Number(x.qty)>0)){toast('Your cart contains an invalid item. Remove it and add the product again.',true);return}
   const button=$('productCheckoutSubmit');button.disabled=true;button.textContent='Preparing secure checkout…';
   try{
-   const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:cart.map(x=>({product_id:x.id,quantity:Number(x.qty)}))}});
+   const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:cart.map(x=>({product_id:x.id,quantity:Number(x.qty)})),currency:storeCurrency}});
    if(error)throw error;
    if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
    window.location.assign(data.checkout_url);
-  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Continue to secure international checkout'}
+  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Pay with Flutterwave'}
   return;
  }
  if(event.target?.id!=='walletTopupForm')return;
@@ -639,7 +639,7 @@ document.addEventListener('click',event=>{
   const existing=cart.find(x=>x.id===p.id);
   if(existing){if(existing.qty>=10){toast('Maximum quantity reached for this product.',true);return}existing.qty++}
   else cart.push({id:p.id,name:p.name,price_usd:Number(p.price_usd||0),qty:1});
-  localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Product added to your cart.');return;
+  localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();navigatePage('Cart');toast('Product added. Choose your payment method to complete the order.');return;
  }
  const button=event.target.closest('[data-page]');
  if(!button)return;
@@ -653,7 +653,7 @@ document.addEventListener('click',event=>{
 
 let pendingReferralCode=new URLSearchParams(location.search).get('ref')||localStorage.getItem('vantex_pending_referral')||''; if(pendingReferralCode)localStorage.setItem('vantex_pending_referral',pendingReferralCode);
 async function applyPendingReferral(){if(!pendingReferralCode||!session)return;const {data,error}=await supabase.rpc('claim_referral_code',{p_code:pendingReferralCode});if(!error){localStorage.removeItem('vantex_pending_referral');pendingReferralCode='';if(data)toast('Referral link applied to your account.')}else console.warn('Referral attribution pending:',error.message)}
-let session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup', usdToNgn=1393.67;
+let session=null, categories=[], products=[], selectedCategory='all', cart=JSON.parse(localStorage.getItem('vantex_cart')||'[]'), authMode='signup', usdToNgn=1397.03, storeCurrency='USD', storeRates={USD:1};
 const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n)*usdToNgn);
 const marketFromPrices={
 'Everyday Notebook and Pen Set':2000,
@@ -700,29 +700,68 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close(o.id)}));
 function formatNGN(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(value)||0)}
 function formatUSD(value){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)}
+function formatStoreMoney(value,currency=storeCurrency){
+ const locale=currency==='NGN'?'en-NG':currency==='GBP'?'en-GB':currency==='EUR'?'en-IE':currency==='GHS'?'en-GH':currency==='KES'?'en-KE':currency==='ZAR'?'en-ZA':currency==='CAD'?'en-CA':currency==='INR'?'en-IN':'en-US';
+ try{return new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:2}).format(Number(value)||0)}catch{return currency+' '+(Number(value)||0).toFixed(2)}
+}
+function productAmount(product,currency=storeCurrency){
+ if(!product)return 0;
+ if(currency==='NGN')return Number(product.price_ngn||0);
+ if(currency==='USD')return Number(product.price_usd||0);
+ const rate=Number(storeRates[currency]||0);
+ return rate>0?Number(product.price_usd||0)*rate:Number(product.price_usd||0);
+}
 function renderCart(){
  const count=cart.reduce((n,x)=>n+Number(x.qty||0),0);
  $('cartCount').textContent=count;$('bottomCartCount').textContent=count;
  const host=$('cartPageContent');
  if(!cart.length){
-  host.innerHTML='<div class="page-empty"><h3>Your selection is empty</h3><p>Browse the digital product catalogue and select a product to purchase online.</p><button class="btn dark page-action" id="continueShopping">Explore products</button></div>';
+  host.innerHTML='<div class="page-empty"><h3>Your selection is empty</h3><p>Browse the catalogue and choose a digital product to purchase.</p><button class="btn dark page-action" id="continueShopping">Explore products</button></div>';
   $('continueShopping').onclick=()=>navigatePage('Shop');return;
  }
- const subtotal=cart.reduce((n,x)=>n+(Number(x.price_usd||0)*Number(x.qty||0)),0);
- const validCart=cart.every(x=>x.id&&Number(x.price_usd)>0);
+ const subtotal=cart.reduce((n,x)=>n+(productAmount(products.find(p=>p.id===x.id)||x)*Number(x.qty||0)),0);
+ const validCart=cart.every(x=>x.id&&productAmount(products.find(p=>p.id===x.id)||x)>0);
+ const currencyOptions=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'].filter(code=>code==='NGN'||code==='USD'||Number(storeRates[code])>0).map(code=>'<option value="'+code+'" '+(code===storeCurrency?'selected':'')+'>'+code+'</option>').join('');
  host.innerHTML=cart.map((x,i)=>{
-  const unit=Number(x.price_usd||0),qty=Number(x.qty||1);
-  return '<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+formatUSD(unit)+' × '+qty+'</span><span><b>'+formatUSD(unit*qty)+'</b><br><button type="button" data-remove="'+i+'">Remove</button></span></div>';
+  const product=products.find(p=>p.id===x.id)||x,unit=productAmount(product),qty=Number(x.qty||1);
+  return '<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+formatStoreMoney(unit)+' × '+qty+'</span><span><b>'+formatStoreMoney(unit*qty)+'</b><br><button type="button" data-remove="'+i+'">Remove</button></span></div>';
  }).join('')+
- '<div class="cart-line"><b>Total</b><b>'+formatUSD(subtotal)+'</b></div>'+
- '<div class="status"><b>₦1,000 welcome bonus:</b> Credited once per account after the first successfully verified digital product purchase. It is recorded in your wallet.</div>'+
+ '<div class="cart-line"><b>Total</b><b>'+formatStoreMoney(subtotal)+'</b></div>'+
+ '<label class="field"><span>Display and payment currency</span><select id="productCurrencySelect">'+currencyOptions+'</select></label>'+
+ '<div class="status"><b>₦1,000 first-purchase bonus:</b> Credited once per account after the first successfully confirmed digital product order. It is added to your wallet and is not credited for an incomplete or failed order.</div>'+
  '<form id="productCheckoutForm" style="margin-top:18px">'+
- '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Secure online checkout</h3>'+
- '<p class="muted">Your digital product purchase is processed in USD through Flutterwave. On the secure payment page, customers can choose any method enabled for their location and currency, including cards, bank transfer, bank account, USSD, mobile money, Google Pay, Apple Pay or PayPal where available. No physical delivery is involved.</p>'+
- '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Continue to secure international checkout</button>'+
- '<button class="btn outline page-action" type="button" id="continueShopping">Continue shopping</button></form>';
+ '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Choose how to pay</h3>'+
+ '<p class="muted">Flutterwave checkout charges the currency shown above where supported. Available payment methods depend on your country, currency and approved merchant settings.</p>'+
+ '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Pay with Flutterwave</button>'+
+ (storeCurrency==='NGN'?'<button class="btn outline page-action" id="walletProductPurchase" type="button" '+(!validCart?'disabled':'')+'>Pay from VANTEX wallet</button>':'')+
+ '<button class="btn quiet page-action" type="button" id="continueShopping">Continue shopping</button></form>';
  host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});
  $('continueShopping').onclick=()=>navigatePage('Shop');
+ $('productCurrencySelect').onchange=async e=>{storeCurrency=e.target.value;renderProducts();renderCart();if(session?.user?.id){const {error}=await supabase.from('profiles').upsert({id:session.user.id,preferred_currency:storeCurrency,updated_at:new Date().toISOString()});if(error)console.warn('Currency preference was not saved:',error.message)}};
+ const walletButton=$('walletProductPurchase');
+ if(walletButton){
+  walletButton.disabled=true;walletButton.textContent='Checking wallet balance…';
+  supabase.rpc('wallet_account_summary',{p_user_id:session?.user?.id}).then(({data,error})=>{
+   if(!walletButton.isConnected)return;
+   const available=Number(data?.available_balance||0);
+   walletButton.disabled=!!error||!session?.user?.id||!validCart||available<subtotal;
+   walletButton.textContent='Pay from wallet · '+formatNGN(available);
+   walletButton.title=available<subtotal?'Insufficient wallet balance for this order':'Pay securely from your NGN wallet';
+  }).catch(()=>{if(walletButton.isConnected){walletButton.disabled=true;walletButton.textContent='Wallet balance unavailable'}});
+  walletButton.onclick=async()=>{
+   if(!session?.access_token){toast('Please sign in before purchasing.',true);return}
+   walletButton.disabled=true;walletButton.textContent='Confirming wallet purchase…';
+   try{
+    const orderNumber='VTX-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
+    const {data,error}=await supabase.rpc('purchase_digital_products_with_wallet',{p_items:cart.map(x=>({product_id:x.id,quantity:Number(x.qty)})),p_order_number:orderNumber});
+    if(error)throw error;
+    cart=[];localStorage.removeItem('vantex_cart');renderCart();
+    toast('Purchase confirmed. Your order is now recorded.');
+    await loadOrdersPage().catch(err=>console.warn('Orders refresh:',err));
+    await renderAccountPage().catch(err=>console.warn('Wallet refresh:',err));
+   }catch(err){toast(err.message||'Wallet purchase could not be completed.',true);walletButton.disabled=false;walletButton.textContent='Pay from VANTEX wallet'}
+  };
+ }
 }
 function navigatePage(name){showVantexPage(name)}
 // Keep a single authenticated user session while presenting each tab as its own independent screen.
@@ -755,6 +794,18 @@ $('calcPrincipal')?.addEventListener('input',updateIllustrativeCalculator);
 $('calcRate')?.addEventListener('input',updateIllustrativeCalculator);
 updateIllustrativeCalculator();
 
+function refreshMaturityCountdowns(){
+ document.querySelectorAll('[data-maturity-countdown]').forEach(el=>{
+  const target=Date.parse(el.dataset.maturityCountdown);
+  if(!Number.isFinite(target)){el.textContent='Maturity date unavailable';return}
+  const remaining=Math.max(0,target-Date.now());
+  if(remaining===0){el.textContent='Maturity reached — settlement status will update after verification';return}
+  const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
+  el.textContent=days+'d '+hours+'h '+minutes+'m '+seconds+'s remaining';
+ });
+}
+setInterval(refreshMaturityCountdowns,1000);
+
 async function loadOrdersPage(){
  const host=$('ordersPageContent');
  if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your orders</h3><p>Your verified product purchases and payment status will appear here.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
@@ -774,9 +825,10 @@ async function loadOrdersPage(){
   const pay=paymentRows.find(x=>x.order_id===o.id);
   const position=positions.find(x=>x.order_id===o.id);
   const state=o.status==='confirmed'?'Purchase confirmed':o.status==='pending'?'Awaiting verified payment':o.status==='cancelled'?'Cancelled':o.status;
-  const capital=position?'<p class="muted"><b>Locked investment capital:</b> '+formatUSD(position.principal_usd)+' · <b>15-day maturity:</b> '+new Date(position.maturity_at).toLocaleDateString()+' · Earnings are posted only when verified and approved.</p>':'';
+  const capital=position?'<p class="muted"><b>Recorded principal:</b> '+formatUSD(position.principal_usd)+' · <b>15-day maturity:</b> '+new Date(position.maturity_at).toLocaleString()+'<br><b>Time to maturity:</b> <span data-maturity-countdown="'+safe(position.maturity_at)+'">Calculating…</span><br>Earnings and payouts are not shown as paid unless separately verified. Reaching maturity does not itself confirm a transfer.</p>':'';
   return '<article class="page-panel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+safe(o.order_number)+'</b><b>'+(o.payment_currency_code==='USD'?formatUSD(o.payment_amount):formatNGN(o.payment_amount))+'</b></div><p class="muted">'+new Date(o.created_at).toLocaleString()+'</p><span class="status">'+safe(state)+' · Payment: '+safe(pay?.status||'pending')+'</span>'+capital+'<ul style="font-size:12px;line-height:1.8">'+lines+'</ul></article>';
  }).join('');
+ refreshMaturityCountdowns();
 }
 async function loadTeamsPage(){
  const host=$('teamsPageContent');
@@ -1069,8 +1121,7 @@ function setActiveNav(id){document.querySelectorAll('.bottom-nav-item').forEach(
 function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
 function renderProductCards(rows){
  return rows.map(p=>{
-  const price=Number(p.price_usd||0);
-  const priceLabel=formatUSD(price);
+  const priceLabel=formatStoreMoney(productAmount(p));
   const name=String(p.name||'').toLowerCase();
   const fallback=name.match(/fashion|shoe|watch|handbag|loafers|clothing/)?'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&auto=format&fit=crop&q=80':
    name.match(/beauty|skin|salon|cosmetic/)?'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=900&auto=format&fit=crop&q=80':
@@ -1080,33 +1131,58 @@ function renderProductCards(rows){
    'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900&auto=format&fit=crop&q=80';
   const photo=p.image_url||fallback;
   const action='<button class="btn outline" style="width:100%;margin-top:10px" type="button" data-add-product="'+p.id+'">Buy digital product</button>';
-  return '<article class="product"><div class="product-photo"><img src="'+safe(photo)+'" data-fallback="'+safe(fallback)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Digital product opportunity from VANTEX MERIDIAN GLOBAL.')+'</p><span class="stock-pill in-stock">Online product · USD</span>'+action+'</div></article>';
+  return '<article class="product"><div class="product-photo"><img src="'+safe(photo)+'" data-fallback="'+safe(fallback)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Digital product opportunity from VANTEX MERIDIAN GLOBAL.')+'</p><span class="stock-pill in-stock">Online product · '+storeCurrency+'</span>'+action+'</div></article>';
  }).join('');
 }
 function renderProducts(){
  const q=$('search')?.value.trim().toLowerCase()||'';
  const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));
  const sort=$('sortProducts')?.value||'price-low';
- const productPrice=p=>Number(p.price_usd||0);
+ const productPrice=p=>productAmount(p);
  rows.sort((a,b)=>sort==='price-high'?(productPrice(b)-productPrice(a)):sort==='name'?a.name.localeCompare(b.name):(productPrice(a)-productPrice(b)));
- const status=$('catalogStatus');if(status)status.textContent=products.length+' digital products · USD prices · secure online purchase';
+ const status=$('catalogStatus');if(status)status.textContent=products.length+' digital products · prices in '+storeCurrency+' · secure checkout';
  const shop=$('products');if(shop)shop.innerHTML=rows.length?renderProductCards(rows):'<div class="empty"><strong>'+(products.length?'No matching products':'Catalogue could not be loaded')+'</strong>'+(products.length?'Try another search or department.':'Please refresh the page to try loading the catalogue again.')+'</div>';
- const home=$('investmentProducts');if(home){const featured=[...products].sort((a,b)=>Number(a.price_usd||0)-Number(b.price_usd||0));home.innerHTML=featured.length?renderProductCards(featured.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';}
+ const home=$('investmentProducts');if(home){const featured=[...products].sort((a,b)=>productAmount(a)-productAmount(b));home.innerHTML=featured.length?renderProductCards(featured.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';}
  prepareScrollAnimations(document);
 }
+function currencyFromRegion(country){
+ const map={NG:'NGN',GB:'GBP',US:'USD',CA:'CAD',GH:'GHS',KE:'KES',ZA:'ZAR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',EG:'EGP',IN:'INR',CO:'COP',SL:'SLL',CM:'XAF',SN:'XOF',CI:'XOF',BF:'XOF',ML:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',FR:'EUR',DE:'EUR',IE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',AT:'EUR',FI:'EUR'};
+ return map[String(country||'').toUpperCase()]||'USD';
+}
+function currencyFromDial(dial){
+ const map={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR','+57':'COP','+232':'SLL','+237':'XAF','+225':'XOF','+221':'XOF','+223':'XOF','+226':'XOF','+227':'XOF','+228':'XOF','+229':'XOF'};
+ return map[String(dial||'')]||null;
+}
+function currencyFromTimezone(timezone){
+ const map={'Europe/London':'GBP','Europe/Paris':'EUR','Europe/Berlin':'EUR','Europe/Rome':'EUR','Europe/Madrid':'EUR','Europe/Amsterdam':'EUR','Europe/Brussels':'EUR','Europe/Dublin':'EUR','Africa/Lagos':'NGN','Africa/Accra':'GHS','Africa/Nairobi':'KES','Africa/Johannesburg':'ZAR','Africa/Kampala':'UGX','Africa/Dar_es_Salaam':'TZS','Africa/Kigali':'RWF','Africa/Lusaka':'ZMW','Africa/Cairo':'EGP','Africa/Freetown':'SLL','America/Toronto':'CAD','America/Vancouver':'CAD','America/Bogota':'COP'};
+ return map[String(timezone||'')]||null;
+}
 async function loadStore(){
- const [c,p,fx]=await Promise.all([
+ const [c,p,fx,profile]=await Promise.all([
   supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),
   supabase.from('products').select('id,category_id,name,description,image_url,price_usd,price_ngn,stock_quantity,reserved_quantity').eq('is_active',true).order('name'),
-  supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle()
+  fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.ok?r.json():null).catch(()=>null),
+  session?.user?.id?supabase.from('profiles').select('preferred_currency,country_code').eq('id',session.user.id).maybeSingle():Promise.resolve({data:null})
  ]);
  if(c.error)console.error('VANTEX category query failed:',c.error);
  if(p.error)throw p.error;
- if(fx.data?.units_per_usd)usdToNgn=Number(fx.data.units_per_usd);
+ if(fx?.result==='success'&&fx.rates)storeRates={...fx.rates,USD:1};
+ const dial=String(profile?.data?.country_code||'');
+ const region=(navigator.language||'en-US').split('-')[1]||'';
+ const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+ const detected=currencyFromDial(dial)||currencyFromTimezone(timezone)||currencyFromRegion(region);
+ const preferred=String(profile?.data?.preferred_currency||'').toUpperCase();
+ const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'];
+ const savedCurrency=preferred==='NGN'&&currencyFromDial(dial)&&currencyFromDial(dial)!=='NGN'?detected:preferred;
+ storeCurrency=validCurrencies.includes(savedCurrency)?savedCurrency:detected;
+ if(storeCurrency!=='NGN'&&storeCurrency!=='USD'&&!Number(storeRates[storeCurrency]))storeCurrency='USD';
+ if(storeRates.NGN)usdToNgn=Number(storeRates.NGN);
+ const rates=await supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle();
+ if(rates.data?.units_per_usd)usdToNgn=Number(rates.data.units_per_usd);
  categories=c.data||[];products=p.data||[];
  cart=cart.map(item=>{const product=products.find(x=>x.id===item.id);return product?{...item,price_usd:Number(product.price_usd||0)}:item}).filter(item=>products.some(x=>x.id===item.id));
  localStorage.setItem('vantex_cart',JSON.stringify(cart));
- renderCategories();renderProducts();
+ renderCategories();renderProducts();renderCart();
 }
 $('search')?.addEventListener('input',renderProducts);$('sortProducts')?.addEventListener('change',renderProducts);
 const passwordToggle=$('togglePassword');
@@ -1169,7 +1245,7 @@ $('authForm').onsubmit=async e=>{
    if(error)throw error;
    if(data.session){
     session=data.session;updateAuthHeader();
-    const {error:profileError}=await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:'NGN',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});
+    const {error:profileError}=await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:currencyFromDial($('phoneCode').value)||'USD',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});
     if(profileError)console.warn('Profile details were not saved:',profileError.message);
     await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount();
    }else{
