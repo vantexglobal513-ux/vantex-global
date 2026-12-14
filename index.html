@@ -456,7 +456,7 @@ body{background:#fff;color:var(--ink)}
 <div id="investmentProducts" class="investment-products"><div class="product-empty"><h3>Loading VANTEX products…</h3></div></div><p class="catalog-note">Digital product purchases are recorded online. No physical shipping or supplier stock allocation is involved.</p></section>
 </div>
 <div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX DIGITAL PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">Explore VANTEX digital investment products. Select a product and complete secure online checkout—no physical delivery or supplier stock is required.</p><div class="status" style="margin:18px 0"><b>₦1,000 Welcome Bonus</b> · Credited once per account after the first successfully verified digital product purchase. The bonus appears in your wallet balance and home dashboard.</div><div class="catalog-controls" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0"><input id="search" type="search" placeholder="Search products…" aria-label="Search products" style="min-width:0;padding:12px;border:1px solid #e5e5df;border-radius:9px"><select id="sortProducts" aria-label="Sort products" style="padding:12px;border:1px solid #e5e5df;border-radius:9px"><option value="price-low" selected>Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></div><div id="categories" class="category-chips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px"></div><p id="catalogStatus" class="muted" aria-live="polite">Loading catalogue…</p><div id="products" class="investment-products"></div></section></div>
-<div class="app-page" id="pageOrders"><section class="section page-shell"><div class="eyebrow">YOUR VANTEX ACTIVITY</div><h2>My Orders</h2><p class="intro">Track confirmed product purchases and their maturity information in one place.</p><div id="ordersPageContent" class="page-panel"><div class="page-empty">Your confirmed product records will appear here when the investment order system is connected.</div></div></section></div>
+<div class="app-page" id="pageOrders"><section class="section page-shell"><div class="eyebrow">YOUR VANTEX ACTIVITY</div><h2>My Orders</h2><p class="intro">Track confirmed product purchases and their maturity information in one place.</p><div id="ordersPageContent" class="page-panel"><div class="page-empty">Loading your order history…</div></div></section></div>
 <div class="app-page" id="pageTeams"><section class="section page-shell"><div class="eyebrow">INVITE TO SHARE</div><h2>Your Team</h2><p class="intro">Referral sharing is available only after an eligible product purchase has been confirmed.</p><div id="teamsPageContent" class="page-panel"><div class="page-empty">Sign in and complete an eligible confirmed product purchase to unlock your referral tools.</div></div></section></div>
 <div class="app-page" id="pageCart" style="display:none"><section class="section page-shell"><div class="eyebrow">YOUR SELECTION</div><h2>Cart</h2><p class="intro">Review your digital product selections and continue to secure international checkout.</p><div id="cartPageContent" class="page-panel"></div></section></div>
 <div class="app-page" id="pageAccount"><section class="section page-shell"><div class="eyebrow">CUSTOMER CENTRE</div><h2>Mine</h2><p class="intro">Manage your VANTEX profile, account information and activity.</p><div class="mine-shortcuts"><button type="button" data-page="Orders"><span>▤</span><b>My Orders</b><i>›</i></button><button type="button" data-vantex-action="bank"><span>▣</span><b>Bank Account</b><i>›</i></button><button type="button" data-vantex-action="gift"><span>♧</span><b>Gift Code</b><i>›</i></button><button type="button" data-vantex-action="recharge-record"><span>＋</span><b>Recharge Record</b><i>›</i></button><button type="button" data-vantex-action="withdraw-record"><span>↑</span><b>Withdrawal Record</b><i>›</i></button><button type="button" data-vantex-action="daily"><span>▣</span><b>Daily Sign-in</b><i>›</i></button></div><div id="accountPageContent" class="page-panel"><p class="muted">Sign in to manage your account.</p></div></section></div>
@@ -857,8 +857,9 @@ setInterval(refreshMaturityCountdowns,1000);
 async function loadOrdersPage(){
  const host=$('ordersPageContent');
  if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your orders</h3><p>Your purchases, daily earnings checkpoints and 15-day maturity schedule will appear here.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
- await supabase.rpc('expire_my_pending_product_orders').catch(err=>console.warn('Expired orders refresh:',err));
  host.innerHTML='<div class="page-empty">Loading your VANTEX order details…</div>';
+ // Expire stale unpaid orders in the background; never let this maintenance RPC block the customer's order history.
+ supabase.rpc('expire_my_pending_product_orders').then(({error})=>{if(error)console.warn('Expired orders refresh:',error.message)}).catch(err=>console.warn('Expired orders refresh:',err));
  const {data:orders,error}=await supabase.from('orders').select('id,order_number,status,payment_amount,payment_currency_code,total_usd,currency_code,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
  if(error){console.error('Orders query failed:',error);host.innerHTML='<div class="page-empty"><h3>Orders could not be loaded</h3><p>'+safe(error.message||'Please refresh and try again.')+'</p></div>';return}
  if(!orders?.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>After a successful purchase, the product, amount paid, 24-hour earnings checkpoint and 15-day maturity schedule will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
@@ -1469,6 +1470,7 @@ supabase.auth.onAuthStateChange((event,nextSession)=>{
    if(event==='SIGNED_IN'){
     close('authOverlay');
     showVantexPage('Account');
+    loadOrdersPage().catch(err=>console.warn('Orders preload after sign-in:',err));
    }else if($('pageAccount').classList.contains('active')){
     renderAccountPage().catch(err=>showAccountLoadError(err));
    }
@@ -1493,6 +1495,8 @@ try{
  session=null;
 }
 updateAuthHeader();
+// Preload order history after restoring the session so the Orders tab is ready immediately.
+loadOrdersPage().catch(err=>console.warn('Initial orders preload:',err));
 recordVantexVisit(document.querySelector('.app-page.active')?.id.replace('page','')||'Home');
 // Supabase's auth client manages token refresh and emits onAuthStateChange.
 // Avoid parallel getSession() calls on focus/visibility: on mobile Safari these
