@@ -958,7 +958,10 @@ async function renderAccountPage(){
  $('walletWithdrawalForm').onsubmit=async e=>{
   e.preventDefault();
   const submit=$('walletWithdrawSubmit');if(submit.disabled)return;
-  const payload={p_amount_ngn:Number($('walletWithdrawAmount').value),p_bank_name:$('walletWithdrawBank').value.trim(),p_account_name:$('walletWithdrawAccountName').value.trim(),p_account_number:$('walletWithdrawAccountNumber').value.trim()};
+  const requestedAmount=Number($('walletWithdrawAmount').value);
+  if(!Number.isFinite(requestedAmount)||requestedAmount<=0){toast('Enter a valid withdrawal amount.',true);return}
+  if(requestedAmount>walletBalance){toast('Insufficient available balance. You can request up to '+ngn(walletBalance)+'. Pending withdrawals are already reserved.',true);$('walletWithdrawAmount').focus();return}
+  const payload={p_amount_ngn:requestedAmount,p_bank_name:$('walletWithdrawBank').value.trim(),p_account_name:$('walletWithdrawAccountName').value.trim(),p_account_number:$('walletWithdrawAccountNumber').value.trim()};
   submit.disabled=true;submit.textContent='Submitting request…';
   try{
    const {data,error}=await supabase.rpc('submit_wallet_withdrawal',payload);
