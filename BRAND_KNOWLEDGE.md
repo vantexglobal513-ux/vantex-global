@@ -4,12 +4,13 @@
 
 **Last reviewed:** 14 December 2026
 
-## 1. Brand identity
+## 1. Brand identity and selected positioning
 
 - **Brand name:** VANTEX MERIDIAN GLOBAL
 - **Primary website:** https://vantexmeridianglobal.com/
 - **WWW address:** https://www.vantexmeridianglobal.com/ (configured to permanently redirect to the primary domain)
-- **Positioning:** A digital commerce brand building an online shopping experience with supporting technology and customer-service features.
+- **Selected strategic positioning (Option 3):** A global business combining e-commerce, technology, and other digital services.
+- **Positioning guardrail:** This is the chosen brand direction. Public descriptions must identify only the services that are genuinely operational and supported by evidence. Do not imply worldwide operations, availability, offices, or capabilities that have not been verified.
 - **Brand voice:** Professional, clear, trustworthy, customer-focused, international in outlook, and honest about what is available.
 
 ## 2. Platform capabilities and business features
@@ -93,8 +94,8 @@ If the evidence is missing, outdated, or inconsistent, do not publish the claim.
 
 ## 8. Approved short description
 
-Use this conservative description until a fuller company description is supported by verified business documentation:
+Use this conservative description until the full service portfolio is documented:
 
-> VANTEX MERIDIAN GLOBAL is a digital commerce brand developing an online shopping experience, product discovery, customer account features, and customer support services through its official website.
+> VANTEX MERIDIAN GLOBAL is a digital commerce business developing an online shopping experience, product discovery, customer account features, and customer support services through its official website. Its broader strategic direction combines e-commerce, technology, and other digital services; public claims about additional services must wait until they are operational and verified.
 
-Do not add investment, licensing, registration, global-operations, or guaranteed-results claims to this description without separate verification.
+Do not add investment, licensing, registration, global-operations, or guaranteed-results claims to public descriptions without separate verification.
