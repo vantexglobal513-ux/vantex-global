@@ -1408,6 +1408,7 @@ try{
  session=null;
 }
 updateAuthHeader();
+recordVantexVisit(document.querySelector('.app-page.active')?.id.replace('page','')||'Home');
 // Supabase's auth client manages token refresh and emits onAuthStateChange.
 // Avoid parallel getSession() calls on focus/visibility: on mobile Safari these
 // can race refresh-token rotation and revoke the active session.
