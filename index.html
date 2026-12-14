@@ -677,20 +677,20 @@ async function renderHomeWalletHero(){
  welcome.hidden=true;wallet.hidden=false;
  $('homeWalletBalance').textContent='Loading balance…';
  try{
-  const [balanceResult,withdrawResult]=await Promise.all([
-   supabase.rpc('wallet_available_balance',{p_user_id:session.user.id}),
-   supabase.from('wallet_withdrawal_requests').select('id,status').eq('user_id',session.user.id).in('status',['submitted','pending','approved'])
-  ]);
-  if(balanceResult.error)throw balanceResult.error;
-  const amount=Number(balanceResult.data||0);
+  const {data:summary,error}=await supabase.rpc('wallet_account_summary',{p_user_id:session.user.id});
+  if(error)throw error;
+  const amount=Number(summary?.available_balance||0);
+  const bonus=Number(summary?.welcome_bonus||0);
   $('homeWalletBalance').textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
-  $('homeWalletNote').textContent=amount>0?'This is your verified available balance. Pending withdrawals are already reserved.':'No verified funds have been credited yet. Your balance will update after a payment is confirmed.';
-  $('homeWalletPending').textContent=String((withdrawResult.data||[]).length);
+  $('homeWalletNote').textContent=amount>0?'This is your verified available wallet balance. Pending withdrawals are already reserved.':'Your verified wallet balance will update after a top-up or qualifying credit is confirmed.';
+  $('homeWalletPending').textContent=new Intl.NumberFormat('en-NG').format(Number(summary?.pending_withdrawals||0));
+  $('homeWelcomeBonusAmount').textContent=bonus>0?new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(bonus):'Available after first verified purchase';
  }catch(err){
   console.warn('VANTEX wallet summary could not load:',err);
   $('homeWalletBalance').textContent='Balance unavailable';
-  $('homeWalletNote').textContent='We could not load your confirmed wallet balance. Please refresh or open Mine to try again.';
+  $('homeWalletNote').textContent='Your wallet summary could not be loaded. Please refresh or open Mine to try again.';
   $('homeWalletPending').textContent='—';
+  $('homeWelcomeBonusAmount').textContent='Pending eligibility';
  }
 }
 function updateAuthHeader(){const signedIn=!!(session&&session.user&&session.access_token);$('signInTop').hidden=signedIn;$('createAccountTop').hidden=signedIn;$('signOutTop').hidden=!signedIn;$('signInTop').setAttribute('aria-hidden',String(signedIn));$('createAccountTop').setAttribute('aria-hidden',String(signedIn));$('signOutTop').setAttribute('aria-hidden',String(!signedIn));setTimeout(()=>renderHomeWalletHero().catch(err=>console.warn('Wallet hero refresh:',err)),0);}
@@ -699,30 +699,27 @@ function open(id){$(id).classList.add('open')}function close(id){$(id).classList
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close(o.id)}));
 function formatNGN(value){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(value)||0)}
+function formatUSD(value){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)}
 function renderCart(){
  const count=cart.reduce((n,x)=>n+Number(x.qty||0),0);
  $('cartCount').textContent=count;$('bottomCartCount').textContent=count;
  const host=$('cartPageContent');
  if(!cart.length){
-  host.innerHTML='<div class="page-empty"><h3>Your cart is empty</h3><p>Browse the shop and add available products. Items can only be purchased when verified stock is allocated.</p><button class="btn dark page-action" id="continueShopping">Continue shopping</button></div>';
+  host.innerHTML='<div class="page-empty"><h3>Your selection is empty</h3><p>Browse the digital product catalogue and select a product to purchase online.</p><button class="btn dark page-action" id="continueShopping">Explore products</button></div>';
   $('continueShopping').onclick=()=>navigatePage('Shop');return;
  }
- const subtotal=cart.reduce((n,x)=>n+(Number(x.price_ngn||0)*Number(x.qty||0)),0);
- const validCart=cart.every(x=>x.id&&Number(x.price_ngn)>0);
+ const subtotal=cart.reduce((n,x)=>n+(Number(x.price_usd||0)*Number(x.qty||0)),0);
+ const validCart=cart.every(x=>x.id&&Number(x.price_usd)>0);
  host.innerHTML=cart.map((x,i)=>{
-  const unit=Number(x.price_ngn||0),qty=Number(x.qty||1);
-  return '<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+formatNGN(unit)+' × '+qty+'</span><span><b>'+formatNGN(unit*qty)+'</b><br><button type="button" data-remove="'+i+'">Remove</button></span></div>';
+  const unit=Number(x.price_usd||0),qty=Number(x.qty||1);
+  return '<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+formatUSD(unit)+' × '+qty+'</span><span><b>'+formatUSD(unit*qty)+'</b><br><button type="button" data-remove="'+i+'">Remove</button></span></div>';
  }).join('')+
- '<div class="cart-line"><b>Subtotal</b><b>'+formatNGN(subtotal)+'</b></div>'+
- '<div class="status"><b>₦1,000 welcome bonus:</b> Earned automatically once per account after the first successfully verified Flutterwave product purchase. It is credited to your wallet.</div>'+
+ '<div class="cart-line"><b>Total</b><b>'+formatUSD(subtotal)+'</b></div>'+
+ '<div class="status"><b>₦1,000 welcome bonus:</b> Credited once per account after the first successfully verified digital product purchase. It is recorded in your wallet.</div>'+
  '<form id="productCheckoutForm" style="margin-top:18px">'+
- '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Delivery details</h3>'+
- '<label class="field"><span>Street address</span><input id="productShipAddress" autocomplete="street-address" required minlength="8" placeholder="House number, street and area"></label>'+
- '<label class="field"><span>City</span><input id="productShipCity" autocomplete="address-level2" required minlength="2" placeholder="Your city"></label>'+
- '<label class="field"><span>Country</span><select id="productShipCountry" required><option value="Nigeria" selected>Nigeria</option></select></label>'+
- '<label class="field"><span>Postal code (optional)</span><input id="productShipPostal" autocomplete="postal-code" placeholder="Postal code"></label>'+
- '<p class="muted">Secure checkout is currently enabled for Nigerian deliveries in NGN. Other country payment and delivery routes are being prepared. Delivery arrangements and any additional delivery charges must be confirmed before dispatch.</p>'+
- '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Continue to Flutterwave checkout</button>'+
+ '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Secure online checkout</h3>'+
+ '<p class="muted">Your selected digital product purchase is processed in USD through Flutterwave. No shipping address or physical stock allocation is required.</p>'+
+ '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Continue to secure international checkout</button>'+
  '<button class="btn outline page-action" type="button" id="continueShopping">Continue shopping</button></form>';
  host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});
  $('continueShopping').onclick=()=>navigatePage('Shop');
@@ -1042,13 +1039,18 @@ function setActiveNav(id){document.querySelectorAll('.bottom-nav-item').forEach(
 function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
 function renderProductCards(rows){
  return rows.map(p=>{
-  const price=Number(p.price_ngn||marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn));
-  const priceLabel=formatNGN(price);
-  const stock=Math.max(0,Number(p.stock_quantity||0)-Number(p.reserved_quantity||0));
-  const stockLabel=stock>0?'<span class="stock-pill in-stock">'+stock.toLocaleString('en-NG')+' units available</span>':'<span class="stock-pill pending-stock">Stock allocation pending</span>';
-  const photo=p.image_url||'';
-  const action=stock>0?'<button class="btn outline" style="width:100%;margin-top:10px" type="button" data-add-product="'+p.id+'">Add to cart</button>':'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Currently unavailable</button>';
-  return '<article class="product"><div class="product-photo">'+(photo?'<img src="'+safe(photo)+'" alt="'+safe(p.name)+'" loading="lazy">':'<div class="product-placeholder">Product photo coming soon</div>')+'</div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX MERIDIAN GLOBAL.')+'</p>'+stockLabel+action+'</div></article>';
+  const price=Number(p.price_usd||0);
+  const priceLabel=formatUSD(price);
+  const name=String(p.name||'').toLowerCase();
+  const fallback=name.match(/fashion|shoe|watch|handbag|loafers|clothing/)?'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&auto=format&fit=crop&q=80':
+   name.match(/beauty|skin|salon|cosmetic/)?'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=900&auto=format&fit=crop&q=80':
+   name.match(/car|auto|vehicle|battery/)?'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900&auto=format&fit=crop&q=80':
+   name.match(/sport|fitness|dumbbell|gym/)?'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900&auto=format&fit=crop&q=80':
+   name.match(/home|furniture|bed|kitchen|freezer|air conditioner/)?'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900&auto=format&fit=crop&q=80':
+   'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900&auto=format&fit=crop&q=80';
+  const photo=p.image_url||fallback;
+  const action='<button class="btn outline" style="width:100%;margin-top:10px" type="button" data-add-product="'+p.id+'">Buy digital product</button>';
+  return '<article class="product"><div class="product-photo"><img src="'+safe(photo)+'" data-fallback="'+safe(fallback)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Digital product opportunity from VANTEX MERIDIAN GLOBAL.')+'</p><span class="stock-pill in-stock">Online product · USD</span>'+action+'</div></article>';
  }).join('');
 }
 function renderProducts(){
