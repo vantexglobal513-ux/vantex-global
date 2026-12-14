@@ -997,13 +997,13 @@ function setActiveNav(id){document.querySelectorAll('.bottom-nav-item').forEach(
 function renderCategories(){const host=$('categories');host.innerHTML='<button class="chip '+(selectedCategory==='all'?'active':'')+'" data-category="all">All departments</button>'+categories.map(c=>'<button class="chip '+(selectedCategory===c.id?'active':'')+'" data-category="'+c.id+'">'+safe(c.name)+'</button>').join('');host.querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;renderCategories();renderProducts()})}
 function renderProductCards(rows){
  return rows.map(p=>{
-  const price=marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn);
-  const priceLabel=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(price);
-  const stock=Number(p.stock_quantity||0);
-  const stockLabel=stock>0?'<span class="stock-pill in-stock">'+stock.toLocaleString('en-NG')+' online units available</span>':'<span class="stock-pill pending-stock">Online stock allocation pending</span>';
-  // Every active product has its own image_url in the catalogue. Never reuse a category image.
+  const price=Number(p.price_ngn||marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn));
+  const priceLabel=formatNGN(price);
+  const stock=Math.max(0,Number(p.stock_quantity||0)-Number(p.reserved_quantity||0));
+  const stockLabel=stock>0?'<span class="stock-pill in-stock">'+stock.toLocaleString('en-NG')+' units available</span>':'<span class="stock-pill pending-stock">Stock allocation pending</span>';
   const photo=p.image_url||'';
-  return '<article class="product"><div class="product-photo">'+(photo?'<img src="'+safe(photo)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=\\\'product-placeholder\\\'>Product photo unavailable</div>\'">':'<div class="product-placeholder">Product photo coming soon</div>')+'</div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX MERIDIAN GLOBAL.')+'</p>'+stockLabel+'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Ordering opens after stock allocation</button></div></article>';
+  const action=stock>0?'<button class="btn outline" style="width:100%;margin-top:10px" type="button" data-add-product="'+p.id+'">Add to cart</button>':'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Currently unavailable</button>';
+  return '<article class="product"><div class="product-photo">'+(photo?'<img src="'+safe(photo)+'" alt="'+safe(p.name)+'" loading="lazy">':'<div class="product-placeholder">Product photo coming soon</div>')+'</div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Quality product from VANTEX MERIDIAN GLOBAL.')+'</p>'+stockLabel+action+'</div></article>';
  }).join('');
 }
 function renderProducts(){
