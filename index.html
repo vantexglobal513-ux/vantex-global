@@ -741,7 +741,7 @@ function renderCart(){
  $('cartCount').textContent=count;$('bottomCartCount').textContent=count;
  const host=$('cartPageContent');
  if(!cart.length){
-  host.innerHTML='<div class="page-empty"><h3>Your selection is empty</h3><p>Browse the catalogue and choose a digital product to purchase.</p><button class="btn dark page-action" id="continueShopping">Explore products</button></div>';
+  host.innerHTML='<div class="page-empty"><h3>Your selection is empty</h3><p>Browse the catalogue and choose an available product to purchase.</p><button class="btn dark page-action" id="continueShopping">Explore products</button></div>';
   $('continueShopping').onclick=()=>navigatePage('Shop');return;
  }
  const subtotal=cart.reduce((n,x)=>n+(productAmount(products.find(p=>p.id===x.id)||x)*Number(x.qty||0)),0);
@@ -1202,7 +1202,7 @@ function renderProducts(){
  const sort=$('sortProducts')?.value||'price-low';
  const productPrice=p=>productAmount(p);
  rows.sort((a,b)=>sort==='price-high'?(productPrice(b)-productPrice(a)):sort==='name'?a.name.localeCompare(b.name):(productPrice(a)-productPrice(b)));
- const status=$('catalogStatus');if(status)status.textContent=products.length+' digital products · prices in '+storeCurrency+' · secure checkout';
+ const status=$('catalogStatus');if(status)status.textContent=products.length+' catalogue products · prices in '+storeCurrency+' · secure checkout';
  const shop=$('products');if(shop)shop.innerHTML=rows.length?renderProductCards(rows):'<div class="empty"><strong>'+(products.length?'No matching products':'Catalogue could not be loaded')+'</strong>'+(products.length?'Try another search or department.':'Please refresh the page to try loading the catalogue again.')+'</div>';
  const home=$('investmentProducts');if(home){const featured=[...products].sort((a,b)=>productAmount(a)-productAmount(b));home.innerHTML=featured.length?renderProductCards(featured.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';}
  prepareScrollAnimations(document);
