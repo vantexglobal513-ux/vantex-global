@@ -639,6 +639,7 @@ document.addEventListener('click',async event=>{
   if(!session?.access_token){toast('Please sign in before purchasing.',true);setAuthMode('signin');open('authOverlay');return}
   const product=products.find(x=>x.id===buy.dataset.buyProduct);
   if(!product){toast('This product is no longer available. Refresh the catalogue and try again.',true);return}
+  if(Number(product.stock_quantity||0)-Number(product.reserved_quantity||0)<1){toast('This product is not available in verified stock yet. Please contact support.',true);return}
   buy.disabled=true;buy.textContent='Preparing Flutterwave checkout…';
   try{
    const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:[{product_id:product.id,quantity:1}],currency:storeCurrency}});
@@ -744,7 +745,7 @@ function renderCart(){
   $('continueShopping').onclick=()=>navigatePage('Shop');return;
  }
  const subtotal=cart.reduce((n,x)=>n+(productAmount(products.find(p=>p.id===x.id)||x)*Number(x.qty||0)),0);
- const validCart=cart.every(x=>x.id&&productAmount(products.find(p=>p.id===x.id)||x)>0);
+ const validCart=cart.every(x=>{const p=products.find(p=>p.id===x.id)||x;return !!x.id&&productAmount(p)>0&&Number(p.stock_quantity||0)-Number(p.reserved_quantity||0)>=Number(x.qty||1)});
  const currencyOptions=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'].filter(code=>code==='NGN'||code==='USD'||Number(storeRates[code])>0).map(code=>'<option value="'+code+'" '+(code===storeCurrency?'selected':'')+'>'+code+'</option>').join('');
  host.innerHTML=cart.map((x,i)=>{
   const product=products.find(p=>p.id===x.id)||x,unit=productAmount(product),qty=Number(x.qty||1);
@@ -752,7 +753,7 @@ function renderCart(){
  }).join('')+
  '<div class="cart-line"><b>Total</b><b>'+formatStoreMoney(subtotal)+'</b></div>'+
  '<label class="field"><span>Display and payment currency</span><select id="productCurrencySelect">'+currencyOptions+'</select></label>'+
- '<div class="status"><b>₦1,000 first-purchase bonus:</b> Credited once per account after the first successfully confirmed digital product order. It is added to your wallet and is not credited for an incomplete or failed order.</div>'+
+ '<div class="status"><b>₦1,000 first-purchase bonus:</b> Credited once per account after the first successfully confirmed product order. It is added to your wallet and is not credited for an incomplete or failed order.</div>'+(validCart?'':'<div class="status" role="alert">One or more items do not have verified available stock. Checkout is disabled until the product availability is confirmed.</div>')+
  '<form id="productCheckoutForm" style="margin-top:18px">'+
  '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Choose how to pay</h3>'+
  '<p class="muted">Flutterwave checkout charges the currency shown above where supported. Available payment methods depend on your country, currency and approved merchant settings.</p>'+
@@ -1189,8 +1190,10 @@ function renderProductCards(rows){
    name.match(/home|furniture|bed|kitchen|freezer|air conditioner/)?'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900&auto=format&fit=crop&q=80':
    'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900&auto=format&fit=crop&q=80';
   const photo=p.image_url||fallback;
-  const action='<button class="btn dark" style="width:100%;margin-top:10px" type="button" data-buy-product="'+p.id+'">Buy digital product · Pay now</button><button class="btn outline" style="width:100%;margin-top:8px" type="button" data-add-product="'+p.id+'">Add to cart</button>';
-  return '<article class="product"><div class="product-photo"><img src="'+safe(photo)+'" data-fallback="'+safe(fallback)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'Digital product opportunity from VANTEX MERIDIAN GLOBAL.')+'</p><span class="stock-pill in-stock">Online product · '+storeCurrency+'</span>'+action+'</div></article>';
+  const available=Math.max(0,Number(p.stock_quantity||0)-Number(p.reserved_quantity||0));
+  const action=available>0?'<button class="btn dark" style="width:100%;margin-top:10px" type="button" data-buy-product="'+p.id+'">Buy product · Pay now</button><button class="btn outline" style="width:100%;margin-top:8px" type="button" data-add-product="'+p.id+'">Add to cart</button>':'<button class="btn outline" style="width:100%;margin-top:10px" type="button" disabled>Awaiting verified stock</button>';
+  const availability=available>0?'Available · '+available+' units':'Unavailable · stock not verified';
+  return '<article class="product"><div class="product-photo"><img src="'+safe(photo)+'" data-fallback="'+safe(fallback)+'" alt="'+safe(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="product-info"><h3>'+safe(p.name)+'</h3><div class="price">'+priceLabel+'</div><p>'+safe(p.description||'VANTEX product catalogue listing.')+'</p><span class="stock-pill '+(available>0?'in-stock':'')+'">'+availability+' · '+storeCurrency+'</span>'+action+'</div></article>';
  }).join('');
 }
 function renderProducts(){
