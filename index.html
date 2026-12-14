@@ -423,7 +423,7 @@ body{background:#fff;color:var(--ink)}
  <div class="wallet-hero-amount" id="homeWalletBalance">Loading…</div>
  <p class="wallet-hero-note" id="homeWalletNote">Only confirmed wallet credits are included. Pending requests are not spendable funds.</p>
  <div class="wallet-hero-actions"><button type="button" class="wallet-action-primary" data-vantex-action="topup">＋ Top Up</button><button type="button" class="wallet-action-secondary" data-vantex-action="wallet-withdraw">↑ Withdraw</button><button type="button" class="wallet-action-quiet" data-page="Account">Wallet details</button></div>
- <div class="wallet-hero-foot"><span>Pending withdrawal requests</span><b id="homeWalletPending">0</b></div><div class="wallet-hero-foot"><span>₦1,000 first-purchase welcome bonus</span><b id="homeWelcomeBonusAmount">Not yet earned</b></div>
+ <div class="wallet-hero-foot"><span>Pending withdrawal amount</span><b id="homeWalletPending">₦0.00</b></div><div class="wallet-hero-foot"><span>₦1,000 first-purchase welcome bonus</span><b id="homeWelcomeBonusAmount">Not yet earned</b></div>
 </section>
 <section class="quick-actions" aria-label="Account shortcuts"><button class="quick-action" data-vantex-action="topup"><span class="quick-icon">＋</span><b>Top Up</b></button><button class="quick-action" data-vantex-action="withdraw"><span class="quick-icon">↑</span><b>Withdraw</b></button><button class="quick-action" data-vantex-action="help"><span class="quick-icon">♧</span><b>Help</b></button><button class="quick-action" data-vantex-action="signup"><span class="quick-icon">▦</span><b>Sign Up</b></button></section>
 <section class="activity-strip"><span class="activity-dot"></span><span><b>Recent activity</b> · Confirmed top-ups will appear here after payment records are connected.</span></section>
@@ -683,7 +683,7 @@ async function renderHomeWalletHero(){
   const bonus=Number(summary?.welcome_bonus||0);
   $('homeWalletBalance').textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
   $('homeWalletNote').textContent=amount>0?'This is your verified available wallet balance. Pending withdrawals are already reserved.':'Your verified wallet balance will update after a top-up or qualifying credit is confirmed.';
-  $('homeWalletPending').textContent=new Intl.NumberFormat('en-NG').format(Number(summary?.pending_withdrawals||0));
+  $('homeWalletPending').textContent=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(summary?.pending_withdrawals||0));
   $('homeWelcomeBonusAmount').textContent=bonus>0?new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(bonus):'Available after first verified purchase';
  }catch(err){
   console.warn('VANTEX wallet summary could not load:',err);
