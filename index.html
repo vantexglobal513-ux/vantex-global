@@ -721,7 +721,7 @@ function renderCart(){
  }
  const subtotal=cart.reduce((n,x)=>n+(productAmount(products.find(p=>p.id===x.id)||x)*Number(x.qty||0)),0);
  const validCart=cart.every(x=>x.id&&productAmount(products.find(p=>p.id===x.id)||x)>0);
- const currencyOptions=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR'].filter(code=>code==='NGN'||code==='USD'||Number(storeRates[code])>0).map(code=>'<option value="'+code+'" '+(code===storeCurrency?'selected':'')+'>'+code+'</option>').join('');
+ const currencyOptions=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'].filter(code=>code==='NGN'||code==='USD'||Number(storeRates[code])>0).map(code=>'<option value="'+code+'" '+(code===storeCurrency?'selected':'')+'>'+code+'</option>').join('');
  host.innerHTML=cart.map((x,i)=>{
   const product=products.find(p=>p.id===x.id)||x,unit=productAmount(product),qty=Number(x.qty||1);
   return '<div class="cart-line"><span><b>'+safe(x.name)+'</b><br>'+formatStoreMoney(unit)+' × '+qty+'</span><span><b>'+formatStoreMoney(unit*qty)+'</b><br><button type="button" data-remove="'+i+'">Remove</button></span></div>';
@@ -1106,11 +1106,11 @@ function renderProducts(){
  prepareScrollAnimations(document);
 }
 function currencyFromRegion(country){
- const map={NG:'NGN',GB:'GBP',US:'USD',CA:'CAD',GH:'GHS',KE:'KES',ZA:'ZAR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',EG:'EGP',IN:'INR',CM:'XAF',SN:'XOF',CI:'XOF',BF:'XOF',ML:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',FR:'EUR',DE:'EUR',IE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',AT:'EUR',FI:'EUR'};
+ const map={NG:'NGN',GB:'GBP',US:'USD',CA:'CAD',GH:'GHS',KE:'KES',ZA:'ZAR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',EG:'EGP',IN:'INR',CO:'COP',SL:'SLL',CM:'XAF',SN:'XOF',CI:'XOF',BF:'XOF',ML:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',FR:'EUR',DE:'EUR',IE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',AT:'EUR',FI:'EUR'};
  return map[String(country||'').toUpperCase()]||'USD';
 }
 function currencyFromDial(dial){
- const map={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR','+237':'XAF','+225':'XOF','+221':'XOF','+223':'XOF','+226':'XOF','+227':'XOF','+228':'XOF','+229':'XOF'};
+ const map={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR','+57':'COP','+232':'SLL','+237':'XAF','+225':'XOF','+221':'XOF','+223':'XOF','+226':'XOF','+227':'XOF','+228':'XOF','+229':'XOF'};
  return map[String(dial||'')]||null;
 }
 async function loadStore(){
