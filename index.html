@@ -1113,6 +1113,10 @@ function currencyFromDial(dial){
  const map={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR','+57':'COP','+232':'SLL','+237':'XAF','+225':'XOF','+221':'XOF','+223':'XOF','+226':'XOF','+227':'XOF','+228':'XOF','+229':'XOF'};
  return map[String(dial||'')]||null;
 }
+function currencyFromTimezone(timezone){
+ const map={'Europe/London':'GBP','Europe/Paris':'EUR','Europe/Berlin':'EUR','Europe/Rome':'EUR','Europe/Madrid':'EUR','Europe/Amsterdam':'EUR','Europe/Brussels':'EUR','Europe/Dublin':'EUR','Africa/Lagos':'NGN','Africa/Accra':'GHS','Africa/Nairobi':'KES','Africa/Johannesburg':'ZAR','Africa/Kampala':'UGX','Africa/Dar_es_Salaam':'TZS','Africa/Kigali':'RWF','Africa/Lusaka':'ZMW','Africa/Cairo':'EGP','Africa/Freetown':'SLL','America/Toronto':'CAD','America/Vancouver':'CAD','America/Bogota':'COP'};
+ return map[String(timezone||'')]||null;
+}
 async function loadStore(){
  const [c,p,fx,profile]=await Promise.all([
   supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),
@@ -1126,7 +1130,7 @@ async function loadStore(){
  const dial=String(profile?.data?.country_code||'');
  const region=(navigator.language||'en-US').split('-')[1]||'';
  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
- const detected=currencyFromDial(dial)||((region==='NG'||timezone==='Africa/Lagos')?'NGN':currencyFromRegion(region));
+ const detected=currencyFromDial(dial)||currencyFromTimezone(timezone)||currencyFromRegion(region);
  const preferred=String(profile?.data?.preferred_currency||'').toUpperCase();
  const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'];
  const savedCurrency=preferred==='NGN'&&currencyFromDial(dial)&&currencyFromDial(dial)!=='NGN'?detected:preferred;
