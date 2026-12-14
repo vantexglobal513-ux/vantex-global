@@ -814,6 +814,7 @@ setInterval(refreshMaturityCountdowns,1000);
 async function loadOrdersPage(){
  const host=$('ordersPageContent');
  if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your orders</h3><p>Your verified product purchases and payment status will appear here.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
+ await supabase.rpc('expire_my_pending_product_orders').catch(err=>console.warn('Expired orders refresh:',err));
  host.innerHTML='<div class="page-empty">Loading your order history…</div>';
  const {data:orders,error}=await supabase.from('orders').select('id,order_number,status,payment_amount,payment_currency_code,created_at,shipping_city,shipping_country').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
  if(error){host.innerHTML='<div class="page-empty">Your orders could not be loaded. Please refresh and try again.</div>';return}
@@ -1350,9 +1351,16 @@ async function handleFlutterwaveReturn(){
  if(paymentType!=='flutterwave'&&paymentType!=='product')return;
  const txRef=params.get('tx_ref'),paymentStatus=params.get('status');
  history.replaceState({},document.title,window.location.pathname+window.location.hash);
- if(paymentStatus==='cancelled'){toast(paymentType==='product'?'Product payment was cancelled. Your cart is still saved.':'Payment was cancelled. Your wallet was not credited.',true);return}
  if(!txRef){toast('Payment returned. Check your account activity shortly.',true);return}
  if(!session?.user?.id){toast('Payment returned. Sign in to view its verification status.',true);return}
+ if(paymentStatus==='cancelled'||paymentStatus==='failed'){
+  const {error}=await supabase.rpc('cancel_pending_flutterwave_transaction',{p_tx_ref:txRef});
+  if(error)console.warn('Checkout cancellation could not be recorded:',error.message);
+  toast(paymentType==='product'?'Product payment was cancelled. Your cart is still saved.':'Payment was cancelled. Your wallet was not credited.',true);
+  if(paymentType==='product')await loadOrdersPage().catch(err=>console.warn('Orders refresh:',err));
+  else await renderAccountPage().catch(err=>console.warn('Wallet refresh:',err));
+  return;
+ }
  if(paymentType==='product'){
   let confirmed=false;
   for(let attempt=0;attempt<12;attempt++){
