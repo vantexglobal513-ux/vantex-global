@@ -805,7 +805,7 @@ async function renderAccountPage(){
  try{await applyPendingReferral()}catch(refErr){console.warn('Referral attribution is pending:',refErr)}
  let referralEligible=false;
  try{const result=await supabase.rpc('is_referral_eligible');if(!result.error)referralEligible=!!result.data;else console.warn('Referral eligibility unavailable:',result.error.message)}catch(refErr){console.warn('Referral eligibility unavailable:',refErr)}
- const [profileResult,refResult,commissionResult,refWithdrawalResult,bankResult,walletBalanceResult,walletSummaryResult,walletLedgerResult,fundingResult,walletWithdrawalResult,adminResult] = await Promise.all([
+ const [profileResult,refResult,commissionResult,refWithdrawalResult,bankResult,walletBankResult,walletBalanceResult,walletSummaryResult,walletLedgerResult,fundingResult,walletWithdrawalResult,adminResult] = await Promise.all([
   supabase.from('profiles').select('full_name,phone,preferred_currency,referral_code').eq('id',session.user.id).maybeSingle(),
   supabase.from('referrals').select('referred_user_id,created_at').eq('referrer_id',session.user.id).order('created_at',{ascending:false}).limit(50),
   supabase.from('referral_commissions').select('id,order_amount_usd,commission_amount_usd,status,created_at').eq('referrer_id',session.user.id).order('created_at',{ascending:false}).limit(50),
