@@ -423,7 +423,7 @@ body{background:#fff;color:var(--ink)}
  <div class="wallet-hero-amount" id="homeWalletBalance">Loading…</div>
  <p class="wallet-hero-note" id="homeWalletNote">Only confirmed wallet credits are included. Pending requests are not spendable funds.</p>
  <div class="wallet-hero-actions"><button type="button" class="wallet-action-primary" data-vantex-action="topup">＋ Top Up</button><button type="button" class="wallet-action-secondary" data-vantex-action="wallet-withdraw">↑ Withdraw</button><button type="button" class="wallet-action-quiet" data-page="Account">Wallet details</button></div>
- <div class="wallet-hero-foot"><span>Pending withdrawal requests</span><b id="homeWalletPending">0</b></div>
+ <div class="wallet-hero-foot"><span>Pending withdrawal requests</span><b id="homeWalletPending">0</b></div><div class="wallet-hero-foot"><span>₦1,000 first-purchase welcome bonus</span><b id="homeWelcomeBonusAmount">Not yet earned</b></div>
 </section>
 <section class="quick-actions" aria-label="Account shortcuts"><button class="quick-action" data-vantex-action="topup"><span class="quick-icon">＋</span><b>Top Up</b></button><button class="quick-action" data-vantex-action="withdraw"><span class="quick-icon">↑</span><b>Withdraw</b></button><button class="quick-action" data-vantex-action="help"><span class="quick-icon">♧</span><b>Help</b></button><button class="quick-action" data-vantex-action="signup"><span class="quick-icon">▦</span><b>Sign Up</b></button></section>
 <section class="activity-strip"><span class="activity-dot"></span><span><b>Recent activity</b> · Confirmed top-ups will appear here after payment records are connected.</span></section>
@@ -451,14 +451,14 @@ body{background:#fff;color:var(--ink)}
 <p class="calc-formula" id="calcFormula">Formula: amount × approved daily rate ÷ 100. Earnings are not guaranteed and must be supported by verified available earnings.</p>
 </section>
 <section class="invite-card"><div class="invite-icon">♧</div><div class="invite-copy"><h2>Invite to share</h2><p>Purchase an eligible VANTEX product to unlock referral sharing and view your invitation activity.</p></div><button class="invite-arrow" type="button" data-page="Teams" aria-label="Open Teams">›</button></section>
-<section class="section product-section" id="vantex-products"><div class="product-heading"><div><div class="eyebrow">VANTEX COLLECTION</div><h2>Explore Products</h2><p class="intro">Browse the available product categories and review each product's terms before participating.</p></div><span class="catalog-range">₦2,000 – ₦10,000,000</span></div>
-<div class="product-heading"><p class="intro">See product names and prices before creating an account. Select Shop to browse all 100 listings.</p><button type="button" class="btn outline" data-page="Shop">View all products →</button></div>
-<div id="investmentProducts" class="investment-products"><div class="product-empty"><h3>Loading VANTEX products…</h3></div></div><p class="catalog-note">Prices are catalogue display prices. Supplier stock and exact product specifications must be confirmed before orders are accepted.</p></section>
+<section class="section product-section" id="vantex-products"><div class="product-heading"><div><div class="eyebrow">VANTEX COLLECTION</div><h2>Explore Products</h2><p class="intro">Explore digital product opportunities, review the displayed terms and purchase online.</p></div><span class="catalog-range">₦2,000 – ₦10,000,000</span></div>
+<div class="product-heading"><p class="intro">Browse digital product options and their USD prices. Select Products to view the full catalogue.</p><button type="button" class="btn outline" data-page="Shop">View all products →</button></div>
+<div id="investmentProducts" class="investment-products"><div class="product-empty"><h3>Loading VANTEX products…</h3></div></div><p class="catalog-note">Digital product purchases are recorded online. No physical shipping or supplier stock allocation is involved.</p></section>
 </div>
-<div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">Browse available VANTEX products and add items to your cart when verified stock is allocated.</p><div class="status" style="margin:18px 0"><b>₦1,000 Welcome Bonus</b> · Earned automatically once per account after the first successfully verified Flutterwave product purchase. The bonus is credited to your wallet and is separately recorded.</div><div class="catalog-controls" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0"><input id="search" type="search" placeholder="Search products…" aria-label="Search products" style="min-width:0;padding:12px;border:1px solid #e5e5df;border-radius:9px"><select id="sortProducts" aria-label="Sort products" style="padding:12px;border:1px solid #e5e5df;border-radius:9px"><option value="price-low" selected>Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></div><div id="categories" class="category-chips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px"></div><p id="catalogStatus" class="muted" aria-live="polite">Loading catalogue…</p><div id="products" class="investment-products"></div></section></div>
+<div class="app-page" id="pageShop"><section class="section page-shell"><div class="eyebrow">VANTEX DIGITAL PRODUCT CATALOGUE</div><h2>All Products</h2><p class="intro">Explore VANTEX digital investment products. Select a product and complete secure online checkout—no physical delivery or supplier stock is required.</p><div class="status" style="margin:18px 0"><b>₦1,000 Welcome Bonus</b> · Credited once per account after the first successfully verified digital product purchase. The bonus appears in your wallet balance and home dashboard.</div><div class="catalog-controls" style="display:grid;grid-template-columns:1fr auto;gap:10px;margin:18px 0"><input id="search" type="search" placeholder="Search products…" aria-label="Search products" style="min-width:0;padding:12px;border:1px solid #e5e5df;border-radius:9px"><select id="sortProducts" aria-label="Sort products" style="padding:12px;border:1px solid #e5e5df;border-radius:9px"><option value="price-low" selected>Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></div><div id="categories" class="category-chips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px"></div><p id="catalogStatus" class="muted" aria-live="polite">Loading catalogue…</p><div id="products" class="investment-products"></div></section></div>
 <div class="app-page" id="pageOrders"><section class="section page-shell"><div class="eyebrow">YOUR VANTEX ACTIVITY</div><h2>My Orders</h2><p class="intro">Track confirmed product purchases and their maturity information in one place.</p><div id="ordersPageContent" class="page-panel"><div class="page-empty">Your confirmed product records will appear here when the investment order system is connected.</div></div></section></div>
 <div class="app-page" id="pageTeams"><section class="section page-shell"><div class="eyebrow">INVITE TO SHARE</div><h2>Your Team</h2><p class="intro">Referral sharing is available only after an eligible product purchase has been confirmed.</p><div id="teamsPageContent" class="page-panel"><div class="page-empty">Sign in and complete an eligible confirmed product purchase to unlock your referral tools.</div></div></section></div>
-<div class="app-page" id="pageCart" style="display:none"><section class="section page-shell"><div class="eyebrow">YOUR SELECTION</div><h2>Cart</h2><p class="intro">Review your selected products and enter your delivery details for secure Flutterwave checkout.</p><div id="cartPageContent" class="page-panel"></div></section></div>
+<div class="app-page" id="pageCart" style="display:none"><section class="section page-shell"><div class="eyebrow">YOUR SELECTION</div><h2>Cart</h2><p class="intro">Review your digital product selections and continue to secure international checkout.</p><div id="cartPageContent" class="page-panel"></div></section></div>
 <div class="app-page" id="pageAccount"><section class="section page-shell"><div class="eyebrow">CUSTOMER CENTRE</div><h2>Mine</h2><p class="intro">Manage your VANTEX profile, account information and activity.</p><div class="mine-shortcuts"><button type="button" data-page="Orders"><span>▤</span><b>My Orders</b><i>›</i></button><button type="button" data-vantex-action="bank"><span>▣</span><b>Bank Account</b><i>›</i></button><button type="button" data-vantex-action="gift"><span>♧</span><b>Gift Code</b><i>›</i></button><button type="button" data-vantex-action="recharge-record"><span>＋</span><b>Recharge Record</b><i>›</i></button><button type="button" data-vantex-action="withdraw-record"><span>↑</span><b>Withdrawal Record</b><i>›</i></button><button type="button" data-vantex-action="daily"><span>▣</span><b>Daily Sign-in</b><i>›</i></button></div><div id="accountPageContent" class="page-panel"><p class="muted">Sign in to manage your account.</p></div></section></div>
 </main>
 <footer><span>© 2026 VANTEX MERIDIAN GLOBAL. All rights reserved.</span><span>Explore opportunities. Manage your account. Move forward with clarity.</span></footer>
@@ -472,7 +472,7 @@ body{background:#fff;color:var(--ink)}
 <div class="overlay" id="accountOverlay"><div class="modal"><div class="modal-head"><h2>My account</h2><button class="close" data-close="accountOverlay">×</button></div><div id="accountContent"></div></div></div>
 <div class="overlay" id="helpOverlay"><div class="modal"><div class="modal-head"><h2>VANTEX Meridian Global Help Centre</h2><button class="close" data-close="helpOverlay" aria-label="Close help centre">×</button></div><p class="muted">We’re here to help. Connect with our official Telegram community, contact our customer support team, or follow our announcements channel for important updates.</p><div class="help-link-card"><div class="help-link-copy"><b>Join Our Telegram Community</b><span>Connect with fellow members and stay informed.</span></div><a class="help-link-button" href="https://t.me/+R8aaW1VxIpo0MDE0" target="_blank" rel="noopener noreferrer">Join Group ↗</a></div><div class="help-link-card"><div class="help-link-copy"><b>Message Customer Support</b><span>For account assistance, deposits, withdrawals, and general enquiries.</span></div><a class="help-link-button" href="https://t.me/vantexmeridianglobal" target="_blank" rel="noopener noreferrer">Contact Support ↗</a></div><div class="help-link-card"><div class="help-link-copy"><b>Follow Official Announcements</b><span>Receive company announcements, news, and important updates.</span></div><a class="help-link-button" href="https://t.me/+qo_fqSy3hYFmNzZk" target="_blank" rel="noopener noreferrer">Join Channel ↗</a></div><p class="muted help-footer-note">For your security, use the support link shown here and never share your password or one-time verification codes.</p></div></div>
 <div class="overlay" id="cartOverlay"><div class="modal"><div class="modal-head"><h2>Your cart</h2><button class="close" data-close="cartOverlay">×</button></div><div id="cartContent"></div></div></div>
-<div class="overlay" id="walletTopupOverlay"><div class="modal"><div class="modal-head"><h2>Fund your VANTEX wallet</h2><button class="close" data-close="walletTopupOverlay" aria-label="Close">×</button></div><p class="muted">Secure checkout powered by Flutterwave. Your wallet is credited only after the payment is independently verified.</p><form id="walletTopupForm"><label class="field"><span>Amount (NGN)</span><input id="walletTopupAmount" type="number" min="2000" step="1" inputmode="numeric" placeholder="Minimum ₦2,000" required></label><small class="wallet-hint">Minimum ₦2,000</small><button class="btn dark" id="walletTopupSubmit" type="submit" style="width:100%;margin-top:16px">Continue to secure payment</button><p class="wallet-hint" style="margin-top:12px">Do not close the Flutterwave checkout until it confirms your payment.</p></form></div></div>
+<div class="overlay" id="walletTopupOverlay"><div class="modal"><div class="modal-head"><h2>Fund your VANTEX wallet</h2><button class="close" data-close="walletTopupOverlay" aria-label="Close">×</button></div><p class="muted">Secure international card checkout powered by Flutterwave. Confirmed deposits are credited to your wallet in NGN equivalent.</p><form id="walletTopupForm"><label class="field"><span>Payment currency</span><select id="walletTopupCurrency"><option value="NGN">Nigerian naira (NGN)</option><option value="USD">US dollar (USD)</option></select></label><label class="field"><span>Amount</span><input id="walletTopupAmount" type="number" min="2000" step="0.01" inputmode="decimal" placeholder="Minimum equivalent of ₦2,000" required></label><small class="wallet-hint">Minimum wallet credit: ₦2,000 equivalent. USD deposits use the latest configured NGN/USD wallet rate.</small><button class="btn dark" id="walletTopupSubmit" type="submit" style="width:100%;margin-top:16px">Continue to secure payment</button><p class="wallet-hint" style="margin-top:12px">Your wallet updates only after Flutterwave independently verifies the payment.</p></form></div></div>
 <div id="toast" class="status hidden" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;box-shadow:0 5px 24px #0002"></div>
 
 <script type="module">
@@ -601,24 +601,26 @@ document.addEventListener('submit',async event=>{
   event.preventDefault();
   if(!session?.access_token){toast('Please sign in before purchasing.',true);setAuthMode('signin');open('authOverlay');return}
   if(!cart.length||!cart.every(x=>x.id&&Number(x.qty)>0)){toast('Your cart contains an invalid item. Remove it and add the product again.',true);return}
-  const button=$('productCheckoutSubmit');button.disabled=true;button.textContent='Reserving stock and preparing payment…';
+  const button=$('productCheckoutSubmit');button.disabled=true;button.textContent='Preparing secure checkout…';
   try{
-   const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:cart.map(x=>({product_id:x.id,quantity:Number(x.qty)})),shipping:{address:$('productShipAddress').value.trim(),city:$('productShipCity').value.trim(),country:$('productShipCountry').value,postal_code:$('productShipPostal').value.trim()}}});
+   const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:cart.map(x=>({product_id:x.id,quantity:Number(x.qty)}))}});
    if(error)throw error;
    if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
    window.location.assign(data.checkout_url);
-  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Continue to Flutterwave checkout'}
+  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Continue to secure international checkout'}
   return;
  }
  if(event.target?.id!=='walletTopupForm')return;
  event.preventDefault();
  if(!session?.access_token){toast('Please sign in again before funding your wallet.',true);return}
  const amount=Number($('walletTopupAmount').value);
- if(!Number.isSafeInteger(amount)||amount<2000||false){toast('Enter an amount at least ₦2,000.',true);return}
+ const currency=$('walletTopupCurrency')?.value||'NGN';
+ const minimumNgn=currency==='USD'?amount*usdToNgn:amount;
+ if(!Number.isFinite(amount)||amount<=0||minimumNgn<2000){toast('Enter an amount equivalent to at least ₦2,000.',true);return}
  const button=$('walletTopupSubmit');
  button.disabled=true;button.textContent='Preparing secure checkout…';
  try{
-  const {data,error}=await supabase.functions.invoke('flutterwave-wallet-checkout',{body:{amount_ngn:amount}});
+  const {data,error}=await supabase.functions.invoke('flutterwave-wallet-checkout',{body:{amount,currency}});
   if(error)throw error;
   if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
   close('walletTopupOverlay');
@@ -634,11 +636,9 @@ document.addEventListener('click',event=>{
  const add=event.target.closest('[data-add-product]');
  if(add){
   const p=products.find(x=>x.id===add.dataset.addProduct);if(!p)return;
-  const available=Number(p.stock_quantity||0)-Number(p.reserved_quantity||0);
-  if(available<1){toast('This product is currently unavailable.',true);return}
   const existing=cart.find(x=>x.id===p.id);
-  if(existing){if(existing.qty>=Math.min(10,available)){toast('You have reached the available quantity for this product.',true);return}existing.qty++}
-  else cart.push({id:p.id,name:p.name,price_ngn:Number(p.price_ngn||0),qty:1});
+  if(existing){if(existing.qty>=10){toast('Maximum quantity reached for this product.',true);return}existing.qty++}
+  else cart.push({id:p.id,name:p.name,price_usd:Number(p.price_usd||0),qty:1});
   localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Product added to your cart.');return;
  }
  const button=event.target.closest('[data-page]');
@@ -772,7 +772,7 @@ async function loadOrdersPage(){
   const lines=itemRows.filter(x=>x.order_id===o.id).map(x=>'<li>'+safe(x.product_name)+' × '+Number(x.quantity)+'</li>').join('');
   const pay=paymentRows.find(x=>x.order_id===o.id);
   const state=o.status==='confirmed'?'Order confirmed':o.status==='pending'?'Awaiting verified payment':o.status==='cancelled'?'Cancelled':o.status;
-  return '<article class="page-panel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+safe(o.order_number)+'</b><b>'+formatNGN(o.payment_amount)+'</b></div><p class="muted">'+new Date(o.created_at).toLocaleString()+' · '+safe(o.shipping_city||'')+', '+safe(o.shipping_country||'')+'</p><span class="status">'+safe(state)+' · Payment: '+safe(pay?.status||'pending')+'</span><ul style="font-size:12px;line-height:1.8">'+lines+'</ul></article>';
+  return '<article class="page-panel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+safe(o.order_number)+'</b><b>'+(o.payment_currency_code==='USD'?formatUSD(o.payment_amount):formatNGN(o.payment_amount))+'</b></div><p class="muted">'+new Date(o.created_at).toLocaleString()+' · '+safe(o.shipping_city||'')+', '+safe(o.shipping_country||'')+'</p><span class="status">'+safe(state)+' · Payment: '+safe(pay?.status||'pending')+'</span><ul style="font-size:12px;line-height:1.8">'+lines+'</ul></article>';
  }).join('');
 }
 async function loadTeamsPage(){
@@ -1057,11 +1057,11 @@ function renderProducts(){
  const q=$('search')?.value.trim().toLowerCase()||'';
  const rows=products.filter(p=>(selectedCategory==='all'||p.category_id===selectedCategory)&&(!q||(p.name+' '+(p.description||'')).toLowerCase().includes(q)));
  const sort=$('sortProducts')?.value||'price-low';
- const productPrice=p=>Number(p.price_ngn||marketFromPrices[p.name]||Math.round(Number(p.price_usd||0)*usdToNgn));
+ const productPrice=p=>Number(p.price_usd||0);
  rows.sort((a,b)=>sort==='price-high'?(productPrice(b)-productPrice(a)):sort==='name'?a.name.localeCompare(b.name):(productPrice(a)-productPrice(b)));
- const status=$('catalogStatus');if(status)status.textContent=products.length+' products · NGN prices · online inventory shown on each product';
+ const status=$('catalogStatus');if(status)status.textContent=products.length+' digital products · USD prices · secure online purchase';
  const shop=$('products');if(shop)shop.innerHTML=rows.length?renderProductCards(rows):'<div class="empty"><strong>'+(products.length?'No matching products':'Catalogue could not be loaded')+'</strong>'+(products.length?'Try another search or department.':'Please refresh the page to try loading the catalogue again.')+'</div>';
- const home=$('investmentProducts');if(home){const featured=[...products].sort((a,b)=>(Number(a.price_ngn||marketFromPrices[a.name]||Number(a.price_usd||0)*usdToNgn)-Number(b.price_ngn||marketFromPrices[b.name]||Number(b.price_usd||0)*usdToNgn)));home.innerHTML=featured.length?renderProductCards(featured.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';}
+ const home=$('investmentProducts');if(home){const featured=[...products].sort((a,b)=>Number(a.price_usd||0)-Number(b.price_usd||0));home.innerHTML=featured.length?renderProductCards(featured.slice(0,8)):'<div class="empty">Products are loading. Please open Shop or refresh.</div>';}
  prepareScrollAnimations(document);
 }
 async function loadStore(){
