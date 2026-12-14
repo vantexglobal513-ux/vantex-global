@@ -856,26 +856,50 @@ setInterval(refreshMaturityCountdowns,1000);
 
 async function loadOrdersPage(){
  const host=$('ordersPageContent');
- if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your orders</h3><p>Your verified product purchases and payment status will appear here.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
+ if(!session){host.innerHTML='<div class="page-empty"><h3>Sign in to view your orders</h3><p>Your purchases, daily earnings checkpoints and 15-day maturity schedule will appear here.</p><button class="btn dark page-action" id="ordersLogin">Log in</button></div>';$('ordersLogin').onclick=()=>{setAuthMode('signin');open('authOverlay')};return}
  await supabase.rpc('expire_my_pending_product_orders').catch(err=>console.warn('Expired orders refresh:',err));
- host.innerHTML='<div class="page-empty">Loading your order history…</div>';
- const {data:orders,error}=await supabase.from('orders').select('id,order_number,status,payment_amount,payment_currency_code,created_at,shipping_city,shipping_country').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
- if(error){host.innerHTML='<div class="page-empty">Your orders could not be loaded. Please refresh and try again.</div>';return}
- if(!orders?.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>Once you purchase an available product and Flutterwave verifies payment, your order will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
+ host.innerHTML='<div class="page-empty">Loading your VANTEX order details…</div>';
+ const {data:orders,error}=await supabase.from('orders').select('id,order_number,status,payment_amount,payment_currency_code,total_usd,currency_code,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
+ if(error){console.error('Orders query failed:',error);host.innerHTML='<div class="page-empty"><h3>Orders could not be loaded</h3><p>'+safe(error.message||'Please refresh and try again.')+'</p></div>';return}
+ if(!orders?.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>After a successful purchase, the product, amount paid, 24-hour earnings checkpoint and 15-day maturity schedule will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
  const ids=orders.map(o=>o.id);
  const [itemsResult,paymentsResult,positionsResult]=await Promise.all([
-  supabase.from('order_items').select('order_id,product_name,quantity,unit_price_usd,line_total_usd').in('order_id',ids),
+  supabase.from('order_items').select('id,order_id,product_id,product_name,quantity,unit_price_usd,line_total_usd').in('order_id',ids),
   supabase.from('payment_records').select('order_id,status,provider').in('order_id',ids),
-  supabase.from('investment_positions').select('order_id,principal_usd,status,maturity_at,opened_at').in('order_id',ids)
+  supabase.from('investment_positions').select('id,order_id,principal_usd,currency_code,status,maturity_at,opened_at').in('order_id',ids)
  ]);
  const itemRows=itemsResult.data||[],paymentRows=paymentsResult.data||[],positions=positionsResult.data||[];
+ if(itemsResult.error)console.error('Order items query failed:',itemsResult.error);
+ if(positionsResult.error)console.error('Investment positions query failed:',positionsResult.error);
+ const productIds=[...new Set(itemRows.map(x=>x.product_id).filter(Boolean))];
+ let productRows=[];
+ if(productIds.length){const result=await supabase.from('products').select('id,name,image_url,description').in('id',productIds);if(result.error)console.warn('Order product images could not be loaded:',result.error.message);else productRows=result.data||[]}
+ const positionIds=positions.map(x=>x.id);
+ let allocations=[];
+ if(positionIds.length){const result=await supabase.from('trading_profit_allocations').select('investment_position_id,amount,currency_code,status,created_at,allocation_note').in('investment_position_id',positionIds).order('created_at',{ascending:false});if(result.error)console.warn('Profit-share allocations could not be loaded:',result.error.message);else allocations=result.data||[]}
  host.innerHTML=orders.map(o=>{
-  const lines=itemRows.filter(x=>x.order_id===o.id).map(x=>'<li>'+safe(x.product_name)+' × '+Number(x.quantity)+' · '+formatUSD(x.line_total_usd??(Number(x.unit_price_usd)*Number(x.quantity)))+'</li>').join('');
+  const currency=o.payment_currency_code||o.currency_code||'USD';
+  const paid=Number(o.payment_amount??o.total_usd??0);
+  const orderItems=itemRows.filter(x=>x.order_id===o.id);
+  const itemsHtml=orderItems.length?orderItems.map(item=>{
+   const product=productRows.find(p=>p.id===item.product_id);
+   const qty=Math.max(1,Number(item.quantity)||1);
+   const base=Number(o.total_usd)||orderItems.reduce((sum,x)=>sum+(Number(x.line_total_usd)||0),0);
+   const share=base>0?(Number(item.line_total_usd)||0)/base:(1/orderItems.length);
+   const linePaid=paid*share;
+   const unitPaid=linePaid/qty;
+   const image=product?.image_url?'<img src="'+safe(product.image_url)+'" alt="'+safe(item.product_name)+'" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #e8e6df">':'<div style="width:76px;height:76px;border-radius:12px;background:#f0efe9;display:grid;place-items:center;color:#777;font-size:11px">VANTEX</div>';
+   return '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee">'+image+'<div style="flex:1;min-width:0"><b>'+safe(item.product_name)+'</b><div class="muted">Quantity: '+qty+' · Unit: '+formatStoreMoney(unitPaid,currency)+'</div><div><b>Item total: '+formatStoreMoney(linePaid,currency)+'</b></div></div></div>';
+  }).join(''):'<p class="muted">'+(itemsResult.error?'Product details could not be loaded. Please refresh or contact support.':'No product line items are attached to this order yet.')+'</p>';
   const pay=paymentRows.find(x=>x.order_id===o.id);
   const position=positions.find(x=>x.order_id===o.id);
   const state=o.status==='confirmed'?'Purchase confirmed':o.status==='pending'?'Awaiting verified payment':o.status==='cancelled'?'Cancelled':o.status;
-  const capital=position?'<p class="muted"><b>Recorded principal:</b> '+formatUSD(position.principal_usd)+' · <b>15-day maturity:</b> '+new Date(position.maturity_at).toLocaleString()+'<br><b>Time to maturity:</b> <span data-maturity-countdown="'+safe(position.maturity_at)+'">Calculating…</span><br><b>Daily earnings cycle:</b> <span data-earnings-countdown="'+safe(position.opened_at)+'">Calculating…</span><br><b>Proposed daily rate:</b> 5% target, subject to verified earnings and approved terms.<br><b>Earnings status:</b> Pending verification — no wallet credit has been made. Daily earnings credits and outgoing payouts are currently disabled. Reaching a cycle checkpoint does not itself confirm earnings or payment.</p>':'';
-  return '<article class="page-panel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+safe(o.order_number)+'</b><b>'+formatStoreMoney(o.payment_amount,o.payment_currency_code||'USD')+'</b></div><p class="muted">'+new Date(o.created_at).toLocaleString()+'</p><span class="status">'+safe(state)+' · Payment: '+safe(pay?.status||'pending')+'</span>'+capital+'<ul style="font-size:12px;line-height:1.8">'+lines+'</ul></article>';
+  const dailyTarget=paid*.05;
+  const dailyBlock=position?'<div style="background:#f7f7f2;border-radius:12px;padding:14px;margin-top:12px"><b>24-hour earnings cycle</b><div class="muted">Next checkpoint: <b data-earnings-countdown="'+safe(position.opened_at)+'">Calculating…</b></div><div style="margin-top:6px"><b>Proposed 5% daily target:</b> '+formatStoreMoney(dailyTarget,currency)+'</div><div class="muted">Earnings status: Pending verified profit allocation. This target is an illustration, not a confirmed credit. No wallet credit is recorded until earnings are verified and posted.</div></div>':'<div class="status" style="margin-top:12px">The 24-hour earnings schedule has not been opened for this order yet. It will appear after the purchase is confirmed and the investment record is created.</div>';
+  const maturityBlock=position?'<div style="background:#f7f7f2;border-radius:12px;padding:14px;margin-top:10px"><b>15-day capital maturity</b><div class="muted">Investment principal: '+formatUSD(position.principal_usd)+' (USD-recorded principal equivalent) · Maturity date: '+new Date(position.maturity_at).toLocaleString()+'</div><div><b>Time to maturity:</b> <span data-maturity-countdown="'+safe(position.maturity_at)+'">Calculating…</span></div><div class="muted">At maturity, the principal settlement is handled separately from profit-share commission.</div></div>':'';
+  const positionAllocations=position?allocations.filter(a=>a.investment_position_id===position.id):[];
+  const commissionBlock=position?'<div style="border:1px solid #e8e6df;border-radius:12px;padding:14px;margin-top:10px"><b>15-day profit-share commission</b><p class="muted" style="margin:6px 0">Commission is based on your eligible share of VANTEX verified net trading profits. It is separate from the daily 5% target and is not calculated from unverified or simulated profits.</p>'+(positionAllocations.length?positionAllocations.map(a=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #eee"><span>'+safe(a.status||'Recorded')+' · '+new Date(a.created_at).toLocaleDateString()+(a.allocation_note?' · '+safe(a.allocation_note):'')+'</span><b>'+formatStoreMoney(a.amount,a.currency_code||'NGN')+'</b></div>').join(''):'<div class="muted">No verified profit-share commission has been allocated to this investment yet.</div>')+'</div>':'';
+  return '<article class="page-panel" style="margin:14px 0;padding:16px;border:1px solid #e8e6df;border-radius:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="muted">ORDER NUMBER</div><b>'+safe(o.order_number)+'</b></div><div style="text-align:right"><div class="muted">TOTAL PAID</div><b style="font-size:20px">'+formatStoreMoney(paid,currency)+'</b></div></div><p class="muted" style="margin:8px 0">'+new Date(o.created_at).toLocaleString()+'</p><span class="status">'+safe(state)+' · Payment: '+safe(pay?.status||'not available')+'</span><h3 style="margin:16px 0 4px">Purchased product(s)</h3>'+itemsHtml+dailyBlock+maturityBlock+commissionBlock+'</article>';
  }).join('');
  refreshMaturityCountdowns();
 }
