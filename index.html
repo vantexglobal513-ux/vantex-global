@@ -1128,7 +1128,7 @@ async function loadStore(){
  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
  const detected=currencyFromDial(dial)||((region==='NG'||timezone==='Africa/Lagos')?'NGN':currencyFromRegion(region));
  const preferred=String(profile?.data?.preferred_currency||'').toUpperCase();
- const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR'];
+ const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'];
  const savedCurrency=preferred==='NGN'&&currencyFromDial(dial)&&currencyFromDial(dial)!=='NGN'?detected:preferred;
  storeCurrency=validCurrencies.includes(savedCurrency)?savedCurrency:detected;
  if(storeCurrency!=='NGN'&&storeCurrency!=='USD'&&!Number(storeRates[storeCurrency]))storeCurrency='USD';
