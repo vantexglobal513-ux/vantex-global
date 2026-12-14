@@ -737,7 +737,7 @@ function renderCart(){
  '<button class="btn quiet page-action" type="button" id="continueShopping">Continue shopping</button></form>';
  host.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart()});
  $('continueShopping').onclick=()=>navigatePage('Shop');
- $('productCurrencySelect').onchange=e=>{storeCurrency=e.target.value;renderProducts();renderCart()};
+ $('productCurrencySelect').onchange=async e=>{storeCurrency=e.target.value;renderProducts();renderCart();if(session?.user?.id){const {error}=await supabase.from('profiles').upsert({id:session.user.id,preferred_currency:storeCurrency,updated_at:new Date().toISOString()});if(error)console.warn('Currency preference was not saved:',error.message)}};
  const walletButton=$('walletProductPurchase');
  if(walletButton){
   walletButton.disabled=true;walletButton.textContent='Checking wallet balance…';
@@ -1109,6 +1109,10 @@ function currencyFromRegion(country){
  const map={NG:'NGN',GB:'GBP',US:'USD',CA:'CAD',GH:'GHS',KE:'KES',ZA:'ZAR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',EG:'EGP',IN:'INR',CM:'XAF',SN:'XOF',CI:'XOF',BF:'XOF',ML:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',FR:'EUR',DE:'EUR',IE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',AT:'EUR',FI:'EUR'};
  return map[String(country||'').toUpperCase()]||'USD';
 }
+function currencyFromDial(dial){
+ const map={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR','+237':'XAF','+225':'XOF','+221':'XOF','+223':'XOF','+226':'XOF','+227':'XOF','+228':'XOF','+229':'XOF'};
+ return map[String(dial||'')]||null;
+}
 async function loadStore(){
  const [c,p,fx,profile]=await Promise.all([
   supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),
@@ -1120,12 +1124,13 @@ async function loadStore(){
  if(p.error)throw p.error;
  if(fx?.result==='success'&&fx.rates)storeRates={...fx.rates,USD:1};
  const dial=String(profile?.data?.country_code||'');
- const dialMap={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR'};
  const region=(navigator.language||'en-US').split('-')[1]||'';
  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
- const detected=dialMap[dial]||currencyFromRegion(region)||(timezone==='Africa/Lagos'?'NGN':'USD');
+ const detected=currencyFromDial(dial)||((region==='NG'||timezone==='Africa/Lagos')?'NGN':currencyFromRegion(region));
  const preferred=String(profile?.data?.preferred_currency||'').toUpperCase();
- storeCurrency=preferred&&(['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR'].includes(preferred))?preferred:detected;
+ const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR'];
+ const savedCurrency=preferred==='NGN'&&currencyFromDial(dial)&&currencyFromDial(dial)!=='NGN'?detected:preferred;
+ storeCurrency=validCurrencies.includes(savedCurrency)?savedCurrency:detected;
  if(storeCurrency!=='NGN'&&storeCurrency!=='USD'&&!Number(storeRates[storeCurrency]))storeCurrency='USD';
  if(storeRates.NGN)usdToNgn=Number(storeRates.NGN);
  const rates=await supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle();
@@ -1196,7 +1201,7 @@ $('authForm').onsubmit=async e=>{
    if(error)throw error;
    if(data.session){
     session=data.session;updateAuthHeader();
-    const {error:profileError}=await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:'NGN',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});
+    const {error:profileError}=await supabase.from('profiles').upsert({id:data.user.id,full_name:name,phone,country_code:$('phoneCode').value,preferred_currency:currencyFromDial($('phoneCode').value)||'USD',preferred_language:languageSelect?.value==='auto'?'en':languageSelect?.value||'en'});
     if(profileError)console.warn('Profile details were not saved:',profileError.message);
     await applyPendingReferral();close('authOverlay');toast('Your account is ready.');showAccount();
    }else{
