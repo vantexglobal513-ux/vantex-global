@@ -965,9 +965,9 @@ async function renderAccountPage(){
   let resolvedBank=null;
   const resolveWalletBank=async()=>{
    const selected=walletBanks.find(b=>b.name.toLowerCase()===bankSearch.value.trim().toLowerCase());
-   const number=accountInput.value.replace(/\\D/g,'');
+   const number=accountInput.value.replace(/\D/g,'');
    resolvedBank=null;verifiedName.value='';saveBankButton.disabled=true;
-   if(!selected||!/^\\d{10}$/.test(number)){verifyStatus.textContent='Select a bank and enter a complete 10-digit account number.';return}
+   if(!selected||!/^\d{10}$/.test(number)){verifyStatus.textContent='Select a bank and enter a complete 10-digit account number.';return}
    verifyStatus.textContent='Verifying account details securely…';
    const {data,error}=await supabase.functions.invoke('wallet-bank-account',{body:{action:'resolve',bank_code:selected.code,account_number:number}});
    if(error||!data?.account_name){verifyStatus.textContent=data?.error||error?.message||'Account verification failed. Check the details.';return}
@@ -977,7 +977,7 @@ async function renderAccountPage(){
   bankSearch.addEventListener('change',resolveWalletBank);
   bankSearch.addEventListener('blur',resolveWalletBank);
   accountInput.addEventListener('blur',resolveWalletBank);
-  accountInput.addEventListener('input',()=>{resolvedBank=null;verifiedName.value='';saveBankButton.disabled=true;if(accountInput.value.replace(/\\D/g,'').length===10&&bankSearch.value.trim())resolveWalletBank()});
+  accountInput.addEventListener('input',()=>{resolvedBank=null;verifiedName.value='';saveBankButton.disabled=true;if(accountInput.value.replace(/\D/g,'').length===10&&bankSearch.value.trim())resolveWalletBank()});
   saveBankButton.onclick=async()=>{
    if(!resolvedBank){await resolveWalletBank();if(!resolvedBank)return}
    saveBankButton.disabled=true;saveBankButton.textContent='Saving securely…';
