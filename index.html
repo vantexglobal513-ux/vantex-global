@@ -472,6 +472,7 @@ body{background:#fff;color:var(--ink)}
 <div class="overlay" id="accountOverlay"><div class="modal"><div class="modal-head"><h2>My account</h2><button class="close" data-close="accountOverlay">×</button></div><div id="accountContent"></div></div></div>
 <div class="overlay" id="helpOverlay"><div class="modal"><div class="modal-head"><h2>VANTEX Meridian Global Help Centre</h2><button class="close" data-close="helpOverlay" aria-label="Close help centre">×</button></div><p class="muted">We’re here to help. Connect with our official Telegram community, contact our customer support team, or follow our announcements channel for important updates.</p><div class="help-link-card"><div class="help-link-copy"><b>Join Our Telegram Community</b><span>Connect with fellow members and stay informed.</span></div><a class="help-link-button" href="https://t.me/+R8aaW1VxIpo0MDE0" target="_blank" rel="noopener noreferrer">Join Group ↗</a></div><div class="help-link-card"><div class="help-link-copy"><b>Message Customer Support</b><span>For account assistance, deposits, withdrawals, and general enquiries.</span></div><a class="help-link-button" href="https://t.me/vantexmeridianglobal" target="_blank" rel="noopener noreferrer">Contact Support ↗</a></div><div class="help-link-card"><div class="help-link-copy"><b>Follow Official Announcements</b><span>Receive company announcements, news, and important updates.</span></div><a class="help-link-button" href="https://t.me/+qo_fqSy3hYFmNzZk" target="_blank" rel="noopener noreferrer">Join Channel ↗</a></div><p class="muted help-footer-note">For your security, use the support link shown here and never share your password or one-time verification codes.</p></div></div>
 <div class="overlay" id="cartOverlay"><div class="modal"><div class="modal-head"><h2>Your cart</h2><button class="close" data-close="cartOverlay">×</button></div><div id="cartContent"></div></div></div>
+<div class="overlay" id="walletTopupOverlay"><div class="modal"><div class="modal-head"><h2>Fund your VANTEX wallet</h2><button class="close" data-close="walletTopupOverlay" aria-label="Close">×</button></div><p class="muted">Secure checkout powered by Flutterwave. Your wallet is credited only after the payment is independently verified.</p><form id="walletTopupForm"><label class="field"><span>Amount (NGN)</span><input id="walletTopupAmount" type="number" min="2000" max="10000000" step="1" inputmode="numeric" placeholder="Minimum ₦2,000" required></label><small class="wallet-hint">Minimum ₦2,000 · Maximum ₦10,000,000</small><button class="btn dark" id="walletTopupSubmit" type="submit" style="width:100%;margin-top:16px">Continue to secure payment</button><p class="wallet-hint" style="margin-top:12px">Do not close the Flutterwave checkout until it confirms your payment.</p></form></div></div>
 <div id="toast" class="status hidden" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;box-shadow:0 5px 24px #0002"></div>
 
 <script type="module">
@@ -595,6 +596,27 @@ function showVantexPage(page){
  if(page==='Account')renderAccountPage();
 }
 // Single delegated navigation handler: works for all five tabs and dynamically rendered controls.
+document.addEventListener('submit',async event=>{
+ if(event.target?.id!=='walletTopupForm')return;
+ event.preventDefault();
+ if(!session?.access_token){toast('Please sign in again before funding your wallet.',true);return}
+ const amount=Number($('walletTopupAmount').value);
+ if(!Number.isSafeInteger(amount)||amount<2000||amount>10000000){toast('Enter an amount between ₦2,000 and ₦10,000,000.',true);return}
+ const button=$('walletTopupSubmit');
+ button.disabled=true;button.textContent='Preparing secure checkout…';
+ try{
+  const {data,error}=await supabase.functions.invoke('flutterwave-wallet-checkout',{body:{amount_ngn:amount}});
+  if(error)throw error;
+  if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
+  close('walletTopupOverlay');
+  window.location.assign(data.checkout_url);
+ }catch(err){
+  console.error('Wallet checkout error:',err);
+  toast(err.message||'Could not start payment. Please try again.',true);
+ }finally{
+  button.disabled=false;button.textContent='Continue to secure payment';
+ }
+});
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-page]');
  if(!button)return;
@@ -765,7 +787,7 @@ async function renderAccountPage(){
  const requestRows=walletWithdrawalRequests.length?walletWithdrawalRequests.map(w=>'<div class="wallet-request-row"><div><b>'+ngn(w.amount_ngn)+'</b><small>'+new Date(w.created_at).toLocaleString()+' · '+safe(w.bank_name)+' · ••••'+safe(String(w.account_number).slice(-4))+'</small><div class="wallet-status-track '+(w.status==='rejected'?'is-rejected':'')+'"><span class="'+(w.status!=='rejected'?'is-done':'')+'">Submitted</span><span class="'+(['pending','approved','paid'].includes(w.status)?'is-done':'')+'">Pending</span><span class="'+(['approved','paid'].includes(w.status)?'is-done':'')+'">Approved</span><span class="'+(w.status==='paid'?'is-done':'')+'">Paid</span></div></div><strong class="wallet-status-pill '+safe(w.status)+'">'+requestStep(w.status)+'</strong></div>').join(''):'<div class="wallet-empty">No withdrawal requests yet. Requests will appear here with their review status.</div>';
  const fundingRows=fundingRequests.length?fundingRequests.map(w=>'<div class="wallet-request-row"><div><b>'+ngn(w.amount_ngn)+'</b><small>'+new Date(w.created_at).toLocaleString()+(w.payment_reference?' · Ref: '+safe(w.payment_reference):'')+'</small></div><strong class="wallet-status-pill '+safe(w.status)+'">'+requestStep(w.status)+'</strong></div>').join(''):'<div class="wallet-empty">No top-up records yet. Verified top-ups will appear here after the payment channel is connected and confirmed.</div>';
  const walletHistory=walletLedger.length?walletLedger.slice(0,8).map(x=>'<div class="wallet-ledger-row"><span><b>'+(x.entry_type==='credit'?'Wallet credit':'Wallet debit')+'</b><small>'+new Date(x.created_at).toLocaleString()+' · '+safe(x.description||x.source)+'</small></span><strong class="'+(x.entry_type==='credit'?'credit':'debit')+'">'+(x.entry_type==='credit'?'+':'−')+ngn(x.amount_ngn)+'</strong></div>').join(''):'<div class="wallet-empty">No confirmed wallet transactions yet.</div>';
- const walletHtml='<section class="wallet-account-panel" id="walletAccountPanel"><div class="wallet-account-head"><div><div class="eyebrow">VANTEX WALLET</div><h3>Available balance</h3></div><span class="wallet-verified-tag">CONFIRMED ONLY</span></div><div class="wallet-account-amount">'+(walletBalanceError?'Balance unavailable':ngn(walletBalance))+'</div><p class="wallet-account-note">Only payments confirmed by VANTEX are credited. Submitted top-ups and withdrawal requests do not change the available balance until the relevant checks are completed.</p><div class="wallet-account-stats"><div><b>'+ngn(walletCredits)+'</b><small>Verified credits</small></div><div><b>'+ngn(walletDebits)+'</b><small>Paid withdrawals</small></div><div><b>'+ngn(walletReserved)+'</b><small>Reserved withdrawals</small></div></div><div class="wallet-account-columns"><div class="wallet-subpanel" id="walletTopupHistory"><h4>Top-up activity</h4>'+fundingRows+'<p class="wallet-hint">Top-up processing is not connected yet. No amount is credited until an actual payment is verified.</p><button type="button" class="btn outline" data-vantex-action="topup">Top Up account</button></div><div class="wallet-subpanel"><h4>Withdrawal requests</h4><p class="wallet-hint">Requests follow Submitted → Pending review → Approved → Paid. Approval is not the same as payout.</p><form id="walletWithdrawalForm"><label class="field"><span>Amount (NGN)</span><input id="walletWithdrawAmount" type="number" min="1" step="0.01" max="'+walletBalance.toFixed(2)+'" placeholder="Available: '+ngn(walletBalance)+'" required></label><label class="field"><span>Bank name</span><input id="walletWithdrawBank" value="'+safe(bank?.bank_name||'')+'" autocomplete="off" required></label><label class="field"><span>Account name</span><input id="walletWithdrawAccountName" value="'+safe(bank?.account_name||'')+'" autocomplete="off" required></label><label class="field"><span>Account number</span><input id="walletWithdrawAccountNumber" value="'+safe(bank?.account_number||'')+'" inputmode="numeric" maxlength="20" autocomplete="off" required></label><button class="btn dark" id="walletWithdrawSubmit" type="submit" '+(walletBalance<=0||walletBalanceError?'disabled':'')+'>Submit withdrawal request</button><small class="wallet-hint">Requests are reserved against the verified available balance while they are under review. Payouts remain manual until the payout process is connected.</small></form></div></div><div class="wallet-history"><h4>Wallet transactions</h4>'+walletHistory+'</div><div class="wallet-history" id="walletWithdrawalHistory"><h4>Withdrawal request history</h4>'+requestRows+'</div></section>';
+ const walletHtml='<section class="wallet-account-panel" id="walletAccountPanel"><div class="wallet-account-head"><div><div class="eyebrow">VANTEX WALLET</div><h3>Available balance</h3></div><span class="wallet-verified-tag">CONFIRMED ONLY</span></div><div class="wallet-account-amount">'+(walletBalanceError?'Balance unavailable':ngn(walletBalance))+'</div><p class="wallet-account-note">Only payments confirmed by VANTEX are credited. Submitted top-ups and withdrawal requests do not change the available balance until the relevant checks are completed.</p><div class="wallet-account-stats"><div><b>'+ngn(walletCredits)+'</b><small>Verified credits</small></div><div><b>'+ngn(walletDebits)+'</b><small>Paid withdrawals</small></div><div><b>'+ngn(walletReserved)+'</b><small>Reserved withdrawals</small></div></div><div class="wallet-account-columns"><div class="wallet-subpanel" id="walletTopupHistory"><h4>Top-up activity</h4>'+fundingRows+'<p class="wallet-hint">Pay securely with Flutterwave. Your balance changes only after server-side payment verification.</p><button type="button" class="btn outline" data-vantex-action="topup">Top Up account</button></div><div class="wallet-subpanel"><h4>Withdrawal requests</h4><p class="wallet-hint">Requests follow Submitted → Pending review → Approved → Paid. Approval is not the same as payout.</p><form id="walletWithdrawalForm"><label class="field"><span>Amount (NGN)</span><input id="walletWithdrawAmount" type="number" min="1" step="0.01" max="'+walletBalance.toFixed(2)+'" placeholder="Available: '+ngn(walletBalance)+'" required></label><label class="field"><span>Bank name</span><input id="walletWithdrawBank" value="'+safe(bank?.bank_name||'')+'" autocomplete="off" required></label><label class="field"><span>Account name</span><input id="walletWithdrawAccountName" value="'+safe(bank?.account_name||'')+'" autocomplete="off" required></label><label class="field"><span>Account number</span><input id="walletWithdrawAccountNumber" value="'+safe(bank?.account_number||'')+'" inputmode="numeric" maxlength="20" autocomplete="off" required></label><button class="btn dark" id="walletWithdrawSubmit" type="submit" '+(walletBalance<=0||walletBalanceError?'disabled':'')+'>Submit withdrawal request</button><small class="wallet-hint">Requests are reserved against the verified available balance while they are under review. Payouts remain manual until the payout process is connected.</small></form></div></div><div class="wallet-history"><h4>Wallet transactions</h4>'+walletHistory+'</div><div class="wallet-history" id="walletWithdrawalHistory"><h4>Withdrawal request history</h4>'+requestRows+'</div></section>';
  const adminFundingHtml=adminFundingRequests.length?adminFundingRequests.map(w=>{
   const actions=(w.status==='submitted'?'<button type="button" data-wallet-admin-action="pending-funding" data-wallet-request-id="'+w.id+'">Move to pending</button>':'')+(['submitted','pending'].includes(w.status)?'<input id="walletFundingRef_'+w.id+'" placeholder="Verified payment reference"><button type="button" data-wallet-admin-action="confirm-funding" data-wallet-request-id="'+w.id+'">Confirm + credit</button><button type="button" data-wallet-admin-action="reject-funding" data-wallet-request-id="'+w.id+'">Reject</button>':'');
   return '<div class="wallet-admin-row"><div><b>Top-up · '+ngn(w.amount_ngn)+'</b><small>User '+safe(w.user_id.slice(0,8))+'… · '+new Date(w.created_at).toLocaleString()+' · '+safe(w.status)+'</small></div><div class="wallet-admin-actions">'+(actions||'<span class="wallet-hint">No further action</span>')+'</div></div>';
@@ -887,7 +909,7 @@ document.addEventListener('click',event=>{
  const name=action.dataset.vantexAction;
  if(name==='signup'){setAuthMode('signup');$('authMessage').classList.add('hidden');open('authOverlay')}
  else if(name==='help')open('helpOverlay');
- else if(name==='topup'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');toast('Top-up methods are not connected yet. Your wallet balance will update only after a payment is verified.',true)}}
+ else if(name==='topup'){if(!session){setAuthMode('signin');open('authOverlay')}else{open('walletTopupOverlay');$('walletTopupAmount').focus()}}
  else if(name==='withdraw'||name==='wallet-withdraw'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');setTimeout(()=>document.getElementById('walletWithdrawalForm')?.scrollIntoView({behavior:'smooth',block:'center'}),250)}}
  else if(name==='bank'){if(!session){setAuthMode('signin');open('authOverlay')}else{navigatePage('Account');toast('Your bank details are in the account section.')}}
  else if(name==='gift')toast('Gift Code is not configured yet.',true);
@@ -1133,6 +1155,30 @@ updateAuthHeader();
 // Avoid parallel getSession() calls on focus/visibility: on mobile Safari these
 // can race refresh-token rotation and revoke the active session.
 
+async function handleFlutterwaveReturn(){
+ const params=new URLSearchParams(window.location.search);
+ if(params.get('payment')!=='flutterwave')return;
+ const txRef=params.get('tx_ref');
+ const paymentStatus=params.get('status');
+ history.replaceState({},document.title,window.location.pathname+window.location.hash);
+ if(paymentStatus==='cancelled'){toast('Payment was cancelled. Your wallet was not credited.',true);return}
+ if(!txRef){toast('Payment returned. Check your wallet activity shortly.',true);return}
+ if(session?.user?.id){
+  let confirmed=false;
+  for(let attempt=0;attempt<10;attempt++){
+   const {data,error}=await supabase.from('wallet_funding_requests').select('status').eq('payment_reference',txRef).maybeSingle();
+   if(!error&&data?.status==='confirmed'){confirmed=true;break}
+   await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+  if(confirmed)toast('Payment verified. Your wallet has been credited.');
+  else toast('Payment received for verification. Your balance updates after confirmation.',true);
+  await renderAccountPage().catch(err=>console.warn('Wallet refresh after payment:',err));
+ }else{
+  toast('Payment returned. Sign in to view your wallet after verification.',true);
+ }
+}
+
+handleFlutterwaveReturn().catch(err=>{console.warn('Flutterwave return check:',err);toast('We could not refresh payment status. Please check your wallet again.',true)});
 renderCart();
 // Public catalogue: load active products for visitors without requiring authentication.
 loadStore().catch(err=>{console.error('VANTEX public catalogue failed to load:',err);$('catalogStatus').textContent='Catalogue connection unavailable';$('products').innerHTML='<div class="empty"><strong>Catalogue temporarily unavailable</strong>Please refresh and try again.</div>';});
