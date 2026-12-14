@@ -597,6 +597,19 @@ function showVantexPage(page){
 }
 // Single delegated navigation handler: works for all five tabs and dynamically rendered controls.
 document.addEventListener('submit',async event=>{
+ if(event.target?.id==='productCheckoutForm'){
+  event.preventDefault();
+  if(!session?.access_token){toast('Please sign in before purchasing.',true);setAuthMode('signin');open('authOverlay');return}
+  if(!cart.length||!cart.every(x=>x.id&&Number(x.qty)>0)){toast('Your cart contains an invalid item. Remove it and add the product again.',true);return}
+  const button=$('productCheckoutSubmit');button.disabled=true;button.textContent='Reserving stock and preparing payment…';
+  try{
+   const {data,error}=await supabase.functions.invoke('flutterwave-product-checkout',{body:{items:cart.map(x=>({product_id:x.id,quantity:Number(x.qty)})),shipping:{address:$('productShipAddress').value.trim(),city:$('productShipCity').value.trim(),country:$('productShipCountry').value,postal_code:$('productShipPostal').value.trim()}}});
+   if(error)throw error;
+   if(!data?.checkout_url)throw new Error(data?.error||'Flutterwave checkout link was not returned.');
+   window.location.assign(data.checkout_url);
+  }catch(err){console.error('Product checkout error:',err);toast(err.message||'Could not start product checkout.',true);button.disabled=false;button.textContent='Continue to Flutterwave checkout'}
+  return;
+ }
  if(event.target?.id!=='walletTopupForm')return;
  event.preventDefault();
  if(!session?.access_token){toast('Please sign in again before funding your wallet.',true);return}
@@ -618,6 +631,16 @@ document.addEventListener('submit',async event=>{
  }
 });
 document.addEventListener('click',event=>{
+ const add=event.target.closest('[data-add-product]');
+ if(add){
+  const p=products.find(x=>x.id===add.dataset.addProduct);if(!p)return;
+  const available=Number(p.stock_quantity||0)-Number(p.reserved_quantity||0);
+  if(available<1){toast('This product is currently unavailable.',true);return}
+  const existing=cart.find(x=>x.id===p.id);
+  if(existing){if(existing.qty>=Math.min(10,available)){toast('You have reached the available quantity for this product.',true);return}existing.qty++}
+  else cart.push({id:p.id,name:p.name,price_ngn:Number(p.price_ngn||0),qty:1});
+  localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();toast('Product added to your cart.');return;
+ }
  const button=event.target.closest('[data-page]');
  if(!button)return;
  const page=button.dataset.page;
@@ -1198,25 +1221,38 @@ updateAuthHeader();
 
 async function handleFlutterwaveReturn(){
  const params=new URLSearchParams(window.location.search);
- if(params.get('payment')!=='flutterwave')return;
- const txRef=params.get('tx_ref');
- const paymentStatus=params.get('status');
+ const paymentType=params.get('payment');
+ if(paymentType!=='flutterwave'&&paymentType!=='product')return;
+ const txRef=params.get('tx_ref'),paymentStatus=params.get('status');
  history.replaceState({},document.title,window.location.pathname+window.location.hash);
- if(paymentStatus==='cancelled'){toast('Payment was cancelled. Your wallet was not credited.',true);return}
- if(!txRef){toast('Payment returned. Check your wallet activity shortly.',true);return}
- if(session?.user?.id){
+ if(paymentStatus==='cancelled'){toast(paymentType==='product'?'Product payment was cancelled. Your cart is still saved.':'Payment was cancelled. Your wallet was not credited.',true);return}
+ if(!txRef){toast('Payment returned. Check your account activity shortly.',true);return}
+ if(!session?.user?.id){toast('Payment returned. Sign in to view its verification status.',true);return}
+ if(paymentType==='product'){
   let confirmed=false;
-  for(let attempt=0;attempt<10;attempt++){
-   const {data,error}=await supabase.from('wallet_funding_requests').select('status').eq('payment_reference',txRef).maybeSingle();
-   if(!error&&data?.status==='confirmed'){confirmed=true;break}
+  for(let attempt=0;attempt<12;attempt++){
+   const {data:pay}=await supabase.from('payment_records').select('id,status,order_id').eq('provider_reference',txRef).maybeSingle();
+   if(pay?.status==='successful'&&pay.order_id){
+    const {data:order}=await supabase.from('orders').select('status').eq('id',pay.order_id).maybeSingle();
+    if(order?.status==='confirmed'){confirmed=true;break}
+   }
    await new Promise(resolve=>setTimeout(resolve,1500));
   }
-  if(confirmed)toast('Payment verified. Your wallet has been credited.');
-  else toast('Payment received for verification. Your balance updates after confirmation.',true);
-  await renderAccountPage().catch(err=>console.warn('Wallet refresh after payment:',err));
- }else{
-  toast('Payment returned. Sign in to view your wallet after verification.',true);
+  if(confirmed){cart=[];localStorage.removeItem('vantex_cart');renderCart();toast('Flutterwave verified your product payment. Your order is confirmed and your welcome bonus has been processed.')}
+  else toast('Your product payment is awaiting server verification. Your order and bonus update only after confirmation.',true);
+  await loadOrdersPage().catch(err=>console.warn('Orders refresh:',err));
+  await renderAccountPage().catch(err=>console.warn('Wallet refresh:',err));
+  return;
  }
+ let confirmed=false;
+ for(let attempt=0;attempt<10;attempt++){
+  const {data,error}=await supabase.from('wallet_funding_requests').select('status').eq('payment_reference',txRef).maybeSingle();
+  if(!error&&data?.status==='confirmed'){confirmed=true;break}
+  await new Promise(resolve=>setTimeout(resolve,1500));
+ }
+ if(confirmed)toast('Payment verified. Your wallet has been credited.');
+ else toast('Payment received for verification. Your balance updates after confirmation.',true);
+ await renderAccountPage().catch(err=>console.warn('Wallet refresh after payment:',err));
 }
 
 handleFlutterwaveReturn().catch(err=>{console.warn('Flutterwave return check:',err);toast('We could not refresh payment status. Please check your wallet again.',true)});
