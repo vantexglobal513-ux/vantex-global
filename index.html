@@ -842,6 +842,15 @@ function refreshMaturityCountdowns(){
   const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
   el.textContent=days+'d '+hours+'h '+minutes+'m '+seconds+'s remaining';
  });
+ document.querySelectorAll('[data-earnings-countdown]').forEach(el=>{
+  const opened=Date.parse(el.dataset.earningsCountdown);
+  if(!Number.isFinite(opened)){el.textContent='Cycle time unavailable';return}
+  const interval=24*60*60*1000;
+  const next=opened+(Math.floor(Math.max(0,Date.now()-opened)/interval)+1)*interval;
+  const remaining=Math.max(0,next-Date.now());
+  const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
+  el.textContent=hours+'h '+minutes+'m '+seconds+'s until next 24-hour checkpoint';
+ });
 }
 setInterval(refreshMaturityCountdowns,1000);
 
@@ -855,17 +864,17 @@ async function loadOrdersPage(){
  if(!orders?.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>Once you purchase an available product and Flutterwave verifies payment, your order will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
  const ids=orders.map(o=>o.id);
  const [itemsResult,paymentsResult,positionsResult]=await Promise.all([
-  supabase.from('order_items').select('order_id,product_name,quantity').in('order_id',ids),
+  supabase.from('order_items').select('order_id,product_name,quantity,unit_price_usd,line_total_usd').in('order_id',ids),
   supabase.from('payment_records').select('order_id,status,provider').in('order_id',ids),
-  supabase.from('investment_positions').select('order_id,principal_usd,status,maturity_at').in('order_id',ids)
+  supabase.from('investment_positions').select('order_id,principal_usd,status,maturity_at,opened_at').in('order_id',ids)
  ]);
  const itemRows=itemsResult.data||[],paymentRows=paymentsResult.data||[],positions=positionsResult.data||[];
  host.innerHTML=orders.map(o=>{
-  const lines=itemRows.filter(x=>x.order_id===o.id).map(x=>'<li>'+safe(x.product_name)+' × '+Number(x.quantity)+'</li>').join('');
+  const lines=itemRows.filter(x=>x.order_id===o.id).map(x=>'<li>'+safe(x.product_name)+' × '+Number(x.quantity)+' · '+formatUSD(x.line_total_usd??(Number(x.unit_price_usd)*Number(x.quantity)))+'</li>').join('');
   const pay=paymentRows.find(x=>x.order_id===o.id);
   const position=positions.find(x=>x.order_id===o.id);
   const state=o.status==='confirmed'?'Purchase confirmed':o.status==='pending'?'Awaiting verified payment':o.status==='cancelled'?'Cancelled':o.status;
-  const capital=position?'<p class="muted"><b>Recorded principal:</b> '+formatUSD(position.principal_usd)+' · <b>15-day maturity:</b> '+new Date(position.maturity_at).toLocaleString()+'<br><b>Time to maturity:</b> <span data-maturity-countdown="'+safe(position.maturity_at)+'">Calculating…</span><br>Earnings and payouts are not shown as paid unless separately verified. Reaching maturity does not itself confirm a transfer.</p>':'';
+  const capital=position?'<p class="muted"><b>Recorded principal:</b> '+formatUSD(position.principal_usd)+' · <b>15-day maturity:</b> '+new Date(position.maturity_at).toLocaleString()+'<br><b>Time to maturity:</b> <span data-maturity-countdown="'+safe(position.maturity_at)+'">Calculating…</span><br><b>Daily earnings cycle:</b> <span data-earnings-countdown="'+safe(position.opened_at)+'">Calculating…</span><br><b>Proposed daily rate:</b> 5% target, subject to verified earnings and approved terms.<br><b>Earnings status:</b> Pending verification — no wallet credit has been made. Daily earnings credits and outgoing payouts are currently disabled. Reaching a cycle checkpoint does not itself confirm earnings or payment.</p>':'';
   return '<article class="page-panel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+safe(o.order_number)+'</b><b>'+formatStoreMoney(o.payment_amount,o.payment_currency_code||'USD')+'</b></div><p class="muted">'+new Date(o.created_at).toLocaleString()+'</p><span class="status">'+safe(state)+' · Payment: '+safe(pay?.status||'pending')+'</span>'+capital+'<ul style="font-size:12px;line-height:1.8">'+lines+'</ul></article>';
  }).join('');
  refreshMaturityCountdowns();
