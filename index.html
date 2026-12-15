@@ -863,8 +863,11 @@ async function loadOrdersPage(){
  supabase.rpc('expire_my_pending_product_orders').then(({error})=>{if(error)console.warn('Expired orders refresh:',error.message)}).catch(err=>console.warn('Expired orders refresh:',err));
  const {data:orders,error}=await supabase.from('orders').select('id,order_number,status,payment_amount,payment_currency_code,total_usd,currency_code,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(50);
  if(error){console.error('Orders query failed:',error);host.innerHTML='<div class="page-empty"><h3>Orders could not be loaded</h3><p>'+safe(error.message||'Please refresh and try again.')+'</p></div>';return}
- if(!orders?.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>After a successful purchase, the product, amount paid, 24-hour earnings checkpoint and 15-day maturity schedule will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
- const ids=orders.map(o=>o.id);
+ // Keep cancelled/failed checkout attempts in the database for audit, but show only live customer orders here.
+ const visibleOrders=(orders||[]).filter(o=>o.status!=='cancelled');
+ if(!visibleOrders.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>After a successful purchase, the product, amount paid, 24-hour earnings checkpoint and 15-day maturity schedule will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
+ const ordersToDisplay=visibleOrders;
+ const ids=ordersToDisplay.map(o=>o.id);
  const [itemsResult,paymentsResult,positionsResult]=await Promise.all([
   supabase.from('order_items').select('id,order_id,product_id,product_name,quantity,unit_price_usd,line_total_usd').in('order_id',ids),
   supabase.from('payment_records').select('order_id,status,provider').in('order_id',ids),
@@ -879,7 +882,7 @@ async function loadOrdersPage(){
  const positionIds=positions.map(x=>x.id);
  let allocations=[];
  if(positionIds.length){const result=await supabase.from('trading_profit_allocations').select('investment_position_id,amount,currency_code,status,created_at,allocation_note,bank_payment_reference,bank_paid_at,wallet_amount_ngn').in('investment_position_id',positionIds).order('created_at',{ascending:false});if(result.error)console.warn('Profit-share allocations could not be loaded:',result.error.message);else allocations=result.data||[]}
- host.innerHTML=orders.map(o=>{
+ host.innerHTML=ordersToDisplay.map(o=>{
   const currency=o.payment_currency_code||o.currency_code||'USD';
   const paid=Number(o.payment_amount??o.total_usd??0);
   const orderItems=itemRows.filter(x=>x.order_id===o.id);
