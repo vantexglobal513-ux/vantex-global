@@ -1334,8 +1334,12 @@ function renderProducts(){
  prepareScrollAnimations(document);
 }
 function currencyFromRegion(country){
- const map={NG:'NGN',GB:'GBP',US:'USD',CA:'CAD',GH:'GHS',KE:'KES',ZA:'ZAR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',EG:'EGP',IN:'INR',CO:'COP',SL:'SLL',CM:'XAF',SN:'XOF',CI:'XOF',BF:'XOF',ML:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',FR:'EUR',DE:'EUR',IE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',AT:'EUR',FI:'EUR'};
- return map[String(country||'').toUpperCase()]||'USD';
+ const code=String(country||'').toUpperCase();
+ const map={NG:'NGN',GB:'GBP',US:'USD',CA:'CAD',GH:'GHS',KE:'KES',ZA:'ZAR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',EG:'EGP',IN:'INR',CO:'COP',SL:'SLL',CM:'XAF',SN:'XOF',CI:'XOF',BF:'XOF',ML:'XOF',NE:'XOF',TG:'XOF',BJ:'XOF',GA:'XAF',CG:'XAF',TD:'XAF',CF:'XAF',GQ:'XAF',FR:'EUR',DE:'EUR',IE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',AT:'EUR',FI:'EUR',GR:'EUR',LU:'EUR',MT:'EUR',CY:'EUR',SK:'EUR',SI:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',HR:'EUR'};
+ return map[code]||'USD';
+}
+async function detectVisitorCountry(){
+ try{const response=await fetch('https://ipwho.is/',{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)return '';const data=await response.json();return data?.success&&/^[A-Z]{2}$/.test(String(data.country_code||''))?data.country_code:'';}catch{return '';}
 }
 function currencyFromDial(dial){
  const map={'+234':'NGN','+44':'GBP','+1':'USD','+233':'GHS','+254':'KES','+27':'ZAR','+256':'UGX','+255':'TZS','+250':'RWF','+260':'ZMW','+20':'EGP','+91':'INR','+57':'COP','+232':'SLL','+237':'XAF','+225':'XOF','+221':'XOF','+223':'XOF','+226':'XOF','+227':'XOF','+228':'XOF','+229':'XOF'};
@@ -1346,25 +1350,26 @@ function currencyFromTimezone(timezone){
  return map[String(timezone||'')]||null;
 }
 async function loadStore(){
- const [c,p,fx,profile]=await Promise.all([
+ const [c,p,fx,profile,ipCountry]=await Promise.all([
   supabase.from('categories').select('id,name,slug').eq('is_active',true).order('name'),
   supabase.from('products').select('id,category_id,name,description,image_url,price_usd,price_ngn,stock_quantity,reserved_quantity').eq('is_active',true).order('name'),
   fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.ok?r.json():null).catch(()=>null),
-  session?.user?.id?supabase.from('profiles').select('preferred_currency,country_code').eq('id',session.user.id).maybeSingle():Promise.resolve({data:null})
+  session?.user?.id?supabase.from('profiles').select('preferred_currency,country_code').eq('id',session.user.id).maybeSingle():Promise.resolve({data:null}),
+  detectVisitorCountry()
  ]);
  if(c.error)console.error('VANTEX category query failed:',c.error);
  if(p.error)throw p.error;
  if(fx?.result==='success'&&fx.rates)storeRates={...fx.rates,USD:1};
  const dial=String(profile?.data?.country_code||'');
- const region=(navigator.language||'en-US').split('-')[1]||'';
+ const localeRegion=(navigator.language||'en-US').split('-')[1]||'';
  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
- const detected=currencyFromDial(dial)||currencyFromTimezone(timezone)||currencyFromRegion(region)||'NGN';
+ const country=String(ipCountry||localeRegion).toUpperCase();
+ const detected=currencyFromDial(dial)||currencyFromTimezone(timezone)||currencyFromRegion(country)||'USD';
  const preferred=String(profile?.data?.preferred_currency||'').toUpperCase();
  const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'];
  const manualCurrency=String(localStorage.getItem('vantex_store_currency')||'').toUpperCase();
- const nigeriaMarket=currencyFromDial(dial)==='NGN'||timezone==='Africa/Lagos'||region.toUpperCase()==='NG';
- // Nigerian accounts and visitors default to NGN; an explicit catalogue currency selection is respected.
- storeCurrency=validCurrencies.includes(manualCurrency)?manualCurrency:(nigeriaMarket?'NGN':(validCurrencies.includes(preferred)?preferred:detected));
+ // Keep an explicit customer choice; otherwise use account preference and country/IP detection.
+ storeCurrency=validCurrencies.includes(manualCurrency)?manualCurrency:(validCurrencies.includes(preferred)?preferred:detected);
  if(storeCurrency!=='NGN'&&storeCurrency!=='USD'&&!Number(storeRates[storeCurrency]))storeCurrency='USD';
  if(storeRates.NGN)usdToNgn=Number(storeRates.NGN);
  const rates=await supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle();
