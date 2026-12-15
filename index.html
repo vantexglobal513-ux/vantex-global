@@ -1506,7 +1506,7 @@ async function loadStore(){
  const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'];
  const manualCurrency=String(localStorage.getItem('vantex_store_currency')||'').toUpperCase();
  // Nigeria uses NGN by default, overriding stale USD choices saved on earlier visits.
- isNigeriaMarket=country==='NG'||dial.replace(/\\D/g,'')==='234'||timezone==='Africa/Lagos';
+ isNigeriaMarket=country==='NG'||country==='NIGERIA'||dial.replace(/\\D/g,'')==='234'||timezone==='Africa/Lagos';
  storeCurrency=isNigeriaMarket?'NGN':(validCurrencies.includes(manualCurrency)?manualCurrency:(validCurrencies.includes(preferred)?preferred:detected));
  if(storeCurrency!=='NGN'&&storeCurrency!=='USD'&&!Number(storeRates[storeCurrency]))storeCurrency='NGN';
  if(storeRates.NGN)usdToNgn=Number(storeRates.NGN);
