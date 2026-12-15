@@ -953,7 +953,7 @@ async function renderAccountPage(){
  const walletBonus=Math.max(0,Number(walletSummary.welcome_bonus??walletLedger.filter(x=>x.source==='welcome_bonus').reduce((n,x)=>n+(x.entry_type==='credit'?1:-1)*Number(x.amount_ngn||0),0)));
  const walletDebits=Number(walletSummary.total_withdrawn??walletLedger.filter(x=>x.source==='withdrawal'&&x.entry_type==='debit').reduce((n,x)=>n+Number(x.amount_ngn||0),0));
  const walletAdmin=['admin','super_admin'].includes(adminResult.data?.role||'');
- let adminFundingRequests=[],adminWithdrawalRequests=[],adminProducts=[],adminDashboard=null,adminAuditLogs=[],adminMonitoring=null,adminTradingCycles=[],adminInvestmentPositions=[],adminProfitAllocations=[];
+ let adminFundingRequests=[],adminWithdrawalRequests=[],adminProducts=[],adminDashboard=null,adminAuditLogs=[],adminMonitoring=null,adminTradingCycles=[],adminInvestmentPositions=[],adminProfitAllocations=[],adminProfilesById={};
  if(walletAdmin){
   const [adminFundingResult,adminWithdrawalResult,adminDashboardResult,adminProductsResult,adminAuditResult,adminMonitoringResult,adminTradingResult,adminPositionsResult,adminProfitResult]=await Promise.all([
    supabase.from('wallet_funding_requests').select('id,user_id,amount_ngn,status,payment_reference,created_at').order('created_at',{ascending:false}).limit(100),
@@ -968,6 +968,7 @@ async function renderAccountPage(){
   ]);
   adminFundingRequests=adminFundingResult.data||[];
   adminWithdrawalRequests=adminWithdrawalResult.data||[];
+  if(adminWithdrawalRequests.length){const ids=[...new Set(adminWithdrawalRequests.map(w=>w.user_id))];const {data:profiles}=await supabase.from('profiles').select('id,full_name,phone').in('id',ids);adminProfilesById=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));}
   if(adminDashboardResult.error)console.warn('Admin overview could not load:',adminDashboardResult.error.message);
   if(adminProductsResult.error)console.warn('Admin catalogue could not load:',adminProductsResult.error.message);
   adminDashboard=adminDashboardResult.data||null;
@@ -991,7 +992,7 @@ async function renderAccountPage(){
  const ngn=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n||0));
  const walletReserved=walletWithdrawalRequests.filter(x=>['submitted','pending','approved','processing'].includes(x.status)).reduce((n,x)=>n+Number(x.amount_ngn||0),0);
  const walletCredits=walletLedger.filter(x=>x.entry_type==='credit').reduce((n,x)=>n+Number(x.amount_ngn||0),0);
- const requestStep=s=>({submitted:'Submitted',pending:'Pending review',approved:'Approved',processing:'Payout processing',paid:'Paid',failed:'Payout failed',rejected:'Rejected'}[s]||s);
+ const requestStep=s=>({submitted:'Pending admin approval',pending:'Pending admin approval',approved:'Approved',processing:'Payout processing',paid:'Paid',failed:'Payout failed',rejected:'Declined'}[s]||s);
  const requestRows=walletWithdrawalRequests.length?walletWithdrawalRequests.map(w=>'<div class="wallet-request-row"><div><b>'+ngn(w.amount_ngn)+'</b><small>'+new Date(w.created_at).toLocaleString()+' · '+safe(w.bank_name)+' · ••••'+safe(String(w.account_number).slice(-4))+'</small><div class="wallet-status-track '+(w.status==='rejected'||w.status==='failed'?'is-rejected':'')+'"><span class="'+(w.status!=='rejected'&&w.status!=='failed'?'is-done':'')+'">Submitted</span><span class="'+(['pending','approved','processing','paid'].includes(w.status)?'is-done':'')+'">Review</span><span class="'+(['processing','paid'].includes(w.status)?'is-done':'')+'">Payout processing</span><span class="'+(w.status==='paid'?'is-done':'')+'">Paid</span></div></div><strong class="wallet-status-pill '+safe(w.status)+'">'+requestStep(w.status)+'</strong></div>').join(''):'<div class="wallet-empty">No withdrawal requests yet. Requests will appear here with their review status.</div>';
  const fundingRows=fundingRequests.length?fundingRequests.map(w=>'<div class="wallet-request-row"><div><b>'+ngn(w.amount_ngn)+'</b><small>'+new Date(w.created_at).toLocaleString()+(w.payment_reference?' · Ref: '+safe(w.payment_reference):'')+'</small></div><strong class="wallet-status-pill '+safe(w.status)+'">'+requestStep(w.status)+'</strong></div>').join(''):'<div class="wallet-empty">No top-up records yet. Verified top-ups will appear here after the payment channel is connected and confirmed.</div>';
  const walletHistory=walletLedger.length?walletLedger.slice(0,8).map(x=>'<div class="wallet-ledger-row"><span><b>'+(x.entry_type==='credit'?'Wallet credit':'Wallet debit')+'</b><small>'+new Date(x.created_at).toLocaleString()+' · '+safe(x.description||x.source)+'</small></span><strong class="'+(x.entry_type==='credit'?'credit':'debit')+'">'+(x.entry_type==='credit'?'+':'−')+ngn(x.amount_ngn)+'</strong></div>').join(''):'<div class="wallet-empty">No confirmed wallet transactions yet.</div>';
@@ -1002,8 +1003,9 @@ async function renderAccountPage(){
   return '<div class="wallet-admin-row"><div><b>Top-up · '+ngn(w.amount_ngn)+'</b><small>User '+safe(w.user_id.slice(0,8))+'… · '+new Date(w.created_at).toLocaleString()+' · '+safe(w.status)+'</small></div><div class="wallet-admin-actions">'+(actions||'<span class="wallet-hint">No further action</span>')+'</div></div>';
  }).join(''):'<div class="wallet-empty">No top-up requests to review.</div>';
  const adminWithdrawalHtml=adminWithdrawalRequests.length?adminWithdrawalRequests.map(w=>{
-  const actions=w.status==='submitted'?'<button type="button" data-wallet-admin-action="process-payout" data-wallet-request-id="'+w.id+'">Send automatic payout</button>':w.status==='processing'?'<button type="button" data-wallet-admin-action="process-payout" data-wallet-request-id="'+w.id+'">Check transfer status</button>':'<span class="wallet-hint">'+(w.status==='paid'?'Flutterwave confirmed':w.status==='failed'?'Failed — review transfer history':'No further action')+'</span>';
-  return '<div class="wallet-admin-row"><div><b>Withdrawal · '+ngn(w.amount_ngn)+'</b><small>User '+safe(w.user_id.slice(0,8))+'… · '+safe(w.bank_name)+' · '+safe(w.account_name)+' · ••••'+safe(String(w.account_number).slice(-4))+' · '+safe(w.status)+'</small></div><div class="wallet-admin-actions">'+actions+'</div></div>';
+  const customer=adminProfilesById[w.user_id]||{};
+  const reviewButtons=['submitted','pending'].includes(w.status)?'<button type="button" data-wallet-admin-action="approve-withdrawal" data-wallet-request-id="'+w.id+'">Approve & send payout</button><button type="button" data-wallet-admin-action="reject-withdrawal" data-wallet-request-id="'+w.id+'">Decline</button>':w.status==='processing'?'<button type="button" data-wallet-admin-action="process-payout" data-wallet-request-id="'+w.id+'">Check transfer status</button>':w.status==='approved'?'<button type="button" data-wallet-admin-action="process-payout" data-wallet-request-id="'+w.id+'">Continue payout</button>':'<span class="wallet-hint">'+(w.status==='paid'?'Flutterwave confirmed':w.status==='failed'?'Payout failed — review transfer history':w.status==='rejected'?'Declined':'No further action')+'</span>';
+  return '<div class="wallet-admin-row"><div><b>Withdrawal · '+ngn(w.amount_ngn)+'</b><small>'+safe(customer.full_name||'Customer profile')+(customer.phone?' · '+safe(customer.phone):'')+' · '+new Date(w.created_at).toLocaleString()+' · '+safe(w.bank_name)+' · '+safe(w.account_name)+' · ••••'+safe(String(w.account_number).slice(-4))+' · '+safe(w.status)+'</small></div><div class="wallet-admin-actions">'+reviewButtons+'</div></div>';
  }).join(''):'<div class="wallet-empty">No withdrawal requests to review.</div>';
  const adminWalletHtml=walletAdmin?'<section class="wallet-admin-panel"><div class="eyebrow">SUPER ADMIN</div><h3>Wallet request approvals</h3><p>Confirm a top-up only after independently verifying that the payment was received. Mark a withdrawal paid only after the bank payout is completed and its reference is available.</p><h4>Funding requests</h4>'+adminFundingHtml+'<h4>Withdrawal requests</h4>'+adminWithdrawalHtml+'</section>':'';
 
@@ -1205,11 +1207,7 @@ async function renderAccountPage(){
   try{
    const {data:requestId,error}=await supabase.rpc('submit_wallet_withdrawal',payload);
    if(error)throw error;
-   const {data:payoutData,error:payoutError}=await supabase.functions.invoke('flutterwave-wallet-payout',{body:{request_id:requestId}});
-   if(payoutError){console.warn('Automatic payout is awaiting configuration or reconciliation:',payoutError);toast('Withdrawal request saved. Automatic payout could not be confirmed yet; your funds remain reserved and the request is visible in your history.',true)}
-   else if(payoutData?.status==='paid')toast('Flutterwave confirmed your withdrawal.');
-   else if(payoutData?.status==='failed')toast('Flutterwave declined the payout. Your request is marked failed and the reserved wallet amount is released.',true);
-   else toast('Withdrawal submitted to Flutterwave. It will show Paid only after the bank transfer is confirmed.');
+   toast('Withdrawal request submitted. It is now pending admin review; your funds remain reserved until it is approved or declined.');
    await renderAccountPage();
    await renderHomeWalletHero();
   }catch(err){toast(err.message||'Could not submit withdrawal request.',true);submit.disabled=false;submit.textContent='Submit withdrawal request'}
@@ -1245,10 +1243,14 @@ document.addEventListener('click',async event=>{
    const {error}=await supabase.rpc('admin_confirm_wallet_topup',{p_request_id:id,p_payment_reference:reference});
    if(error)throw error;
    toast('Funding confirmed and wallet credited from the verified request.');
-  }else if(action==='process-payout'){
+  }else if(action==='approve-withdrawal'||action==='process-payout'){
    const {data,error}=await supabase.functions.invoke('flutterwave-wallet-payout',{body:{request_id:id}});
    if(error)throw error;
-   toast(data?.message||'Flutterwave payout status checked.');
+   toast(data?.message||(data?.status==='paid'?'Flutterwave confirmed the payout.':'Approval received; payout status: '+(data?.status||'processing')+'.'));
+  }else if(action==='reject-withdrawal'){
+   const {error}=await supabase.rpc('admin_review_wallet_withdrawal',{p_request_id:id,p_status:'rejected',p_admin_note:'Declined by administrator'});
+   if(error)throw error;
+   toast('Withdrawal declined. The reserved amount is released back to the customer wallet.');
   }else{
    const fundingTransitions={'pending-funding':'pending','reject-funding':'rejected'};
    const withdrawalTransitions={'pending-withdrawal':'pending','approve-withdrawal':'approved','reject-withdrawal':'rejected'};
