@@ -775,7 +775,7 @@ function renderCart(){
  host.querySelectorAll('[data-qty-dec]').forEach(b=>b.onclick=()=>{const item=cart[Number(b.dataset.qtyDec)];if(!item)return;item.qty=Math.max(0,Number(item.qty)-1);if(item.qty===0)cart.splice(Number(b.dataset.qtyDec),1);persistCart()});
  host.querySelectorAll('[data-qty-inc]').forEach(b=>b.onclick=()=>{const item=cart[Number(b.dataset.qtyInc)];if(!item)return;if(Number(item.qty)>=10){toast('Maximum quantity reached for this product.',true);return}item.qty=Number(item.qty)+1;persistCart()});
  $('continueShopping').onclick=()=>navigatePage('Shop');
- $('productCurrencySelect').onchange=async e=>{storeCurrency=e.target.value;renderProducts();renderCart();if(session?.user?.id){const {error}=await supabase.from('profiles').upsert({id:session.user.id,preferred_currency:storeCurrency,updated_at:new Date().toISOString()});if(error)console.warn('Currency preference was not saved:',error.message)}};
+ $('productCurrencySelect').onchange=async e=>{storeCurrency=e.target.value;localStorage.setItem('vantex_store_currency',storeCurrency);renderProducts();renderCart();if(session?.user?.id){const {error}=await supabase.from('profiles').upsert({id:session.user.id,preferred_currency:storeCurrency,updated_at:new Date().toISOString()});if(error)console.warn('Currency preference was not saved:',error.message)}};
  const walletButton=$('walletProductPurchase');
  if(walletButton){
   walletButton.disabled=true;walletButton.textContent='Checking wallet balance…';
@@ -1336,11 +1336,13 @@ async function loadStore(){
  const dial=String(profile?.data?.country_code||'');
  const region=(navigator.language||'en-US').split('-')[1]||'';
  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
- const detected=currencyFromDial(dial)||currencyFromTimezone(timezone)||currencyFromRegion(region);
+ const detected=currencyFromDial(dial)||currencyFromTimezone(timezone)||currencyFromRegion(region)||'NGN';
  const preferred=String(profile?.data?.preferred_currency||'').toUpperCase();
  const validCurrencies=['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL'];
- const savedCurrency=preferred==='NGN'&&currencyFromDial(dial)&&currencyFromDial(dial)!=='NGN'?detected:preferred;
- storeCurrency=validCurrencies.includes(savedCurrency)?savedCurrency:detected;
+ const manualCurrency=String(localStorage.getItem('vantex_store_currency')||'').toUpperCase();
+ const nigeriaMarket=currencyFromDial(dial)==='NGN'||timezone==='Africa/Lagos'||region.toUpperCase()==='NG';
+ // Nigerian accounts and visitors default to NGN; an explicit catalogue currency selection is respected.
+ storeCurrency=validCurrencies.includes(manualCurrency)?manualCurrency:(nigeriaMarket?'NGN':(validCurrencies.includes(preferred)?preferred:detected));
  if(storeCurrency!=='NGN'&&storeCurrency!=='USD'&&!Number(storeRates[storeCurrency]))storeCurrency='USD';
  if(storeRates.NGN)usdToNgn=Number(storeRates.NGN);
  const rates=await supabase.from('currency_rates').select('units_per_usd').eq('currency_code','NGN').maybeSingle();
