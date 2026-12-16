@@ -1004,7 +1004,7 @@ async function loadOrdersPage(){
  if(productIds.length){const result=await supabase.from('products').select('id,name,image_url,description').in('id',productIds);if(result.error)console.warn('Order product images could not be loaded:',result.error.message);else productRows=result.data||[]}
  const positionIds=positions.map(x=>x.id);
  let allocations=[];
- if(positionIds.length){const result=await supabase.from('trading_profit_allocations').select('investment_position_id,amount,currency_code,status,created_at,allocation_note,bank_payment_reference,bank_paid_at,wallet_amount_ngn').in('investment_position_id',positionIds).order('created_at',{ascending:false});if(result.error)console.warn('Profit-share allocations could not be loaded:',result.error.message);else allocations=result.data||[]}
+ if(positionIds.length){const result=await supabase.from('trading_profit_allocations').select('id,investment_position_id,amount,currency_code,status,created_at,allocation_note,bank_payment_reference,bank_paid_at,wallet_amount_ngn').in('investment_position_id',positionIds).order('created_at',{ascending:false});if(result.error)console.warn('Profit-share allocations could not be loaded:',result.error.message);else allocations=result.data||[]}
  host.innerHTML=cartPreviewHtml+ordersToDisplay.map(o=>{
   const currency=o.payment_currency_code||o.currency_code||'USD';
   const paid=Number(o.payment_amount??o.total_usd??0);
