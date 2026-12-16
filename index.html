@@ -662,13 +662,22 @@ document.addEventListener('click',async event=>{
   }
   return;
  }
- const add=event.target.closest('[data-add-product]');
+ const add=event.target?.closest?.('[data-add-product]');
  if(add){
-  const p=products.find(x=>x.id===add.dataset.addProduct);if(!p)return;
+  const productId=add.dataset.addProduct;
+  let p=products.find(x=>x.id===productId);
+  if(!p){
+   const result=await supabase.from('products').select('id,category_id,name,description,image_url,price_usd,price_ngn,stock_quantity,reserved_quantity').eq('id',productId).eq('is_active',true).maybeSingle();
+   if(result.error){console.error('Cart product lookup failed:',result.error);toast('Could not load this product. Please refresh the catalogue and try again.',true);return}
+   p=result.data;
+   if(p)products.push(p);
+  }
+  if(!p){toast('This product is no longer available. Refresh the catalogue and try again.',true);return}
   const existing=cart.find(x=>x.id===p.id);
   if(existing){if(existing.qty>=10){toast('Maximum quantity reached for this product.',true);return}existing.qty++}
-  else cart.push({id:p.id,name:p.name,price_usd:Number(p.price_usd||0),qty:1});
-  localStorage.setItem('vantex_cart',JSON.stringify(cart));renderCart();navigatePage('Cart');toast('Product added. Choose your payment method to complete the order.');return;
+  else cart.push({id:p.id,name:p.name,price_usd:Number(p.price_usd||0),price_ngn:Number(p.price_ngn||0),qty:1});
+  try{localStorage.setItem('vantex_cart',JSON.stringify(cart))}catch(err){console.warn('Cart could not be persisted locally:',err)}
+  renderCart();navigatePage('Cart');toast('Product added to your cart. Choose your payment method to complete the order.');return;
  }
  const button=event.target.closest('[data-page]');
  if(!button)return;
@@ -801,13 +810,28 @@ function renderCart(){
  if(walletButton){
   walletButton.disabled=true;walletButton.textContent='Checking wallet balance…';
   if(!session?.user?.id){walletButton.textContent='Sign in to use wallet balance';walletButton.title='Sign in to check your wallet balance';}
-  else supabase.rpc('wallet_account_summary',{p_user_id:session.user.id}).then(({data,error})=>{
-   if(!walletButton.isConnected)return;
-   const available=Number(data?.available_balance||0);
-   walletButton.disabled=!!error||!validCart||walletTotalNgn<=0||available<walletTotalNgn;
-   walletButton.textContent=!error&&available>=walletTotalNgn?'Pay from wallet · '+formatNGN(walletTotalNgn)+' (balance '+formatNGN(available)+')':'Insufficient wallet balance · '+formatNGN(available);
-   walletButton.title=available<walletTotalNgn?'Insufficient wallet balance. Use Flutterwave or fund your wallet.':'Pay securely from your NGN wallet';
-  }).catch(()=>{if(walletButton.isConnected){walletButton.disabled=true;walletButton.textContent='Wallet balance unavailable'}});
+  else (async()=>{
+   try{
+    let available=NaN;
+    const summary=await supabase.rpc('wallet_account_summary',{p_user_id:session.user.id});
+    if(!summary.error&&summary.data)available=Number(summary.data.available_balance);
+    if(!Number.isFinite(available)){
+     const fallback=await supabase.rpc('wallet_available_balance',{p_user_id:session.user.id});
+     if(!fallback.error&&fallback.data!==null&&fallback.data!==undefined)available=Number(fallback.data);
+    }
+    if(!Number.isFinite(available)){
+     const ledger=await loadWalletBalanceFromLedger(session.user.id);
+     available=Number(ledger.available_balance);
+    }
+    if(!walletButton.isConnected)return;
+    walletButton.disabled=!validCart||walletTotalNgn<=0||available<walletTotalNgn;
+    walletButton.textContent=available>=walletTotalNgn?'Pay from wallet · '+formatNGN(walletTotalNgn)+' (balance '+formatNGN(available)+')':'Insufficient wallet balance · '+formatNGN(available);
+    walletButton.title=available<walletTotalNgn?'Insufficient wallet balance. Use Flutterwave or fund your wallet.':'Pay securely from your NGN wallet';
+   }catch(err){
+    console.warn('Wallet balance checks failed:',err);
+    if(walletButton.isConnected){walletButton.disabled=true;walletButton.textContent='Wallet balance unavailable';walletButton.title='Refresh the wallet balance and try again.'}
+   }
+  })();
   walletButton.onclick=async()=>{
    if(!session?.access_token){toast('Please sign in before purchasing.',true);return}
    walletButton.disabled=true;walletButton.textContent='Confirming wallet purchase…';
