@@ -62,7 +62,30 @@ body{padding-bottom:80px}.app-page{display:none;min-height:65vh}.app-page.active
 
 .overlay{position:fixed;inset:0;background:#071b17aa;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}.overlay.open{display:flex}.modal{background:white;width:min(470px,100%);max-height:90vh;overflow:auto;padding:27px;border-radius:6px;box-shadow:0 20px 70px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modal h2{font:700 25px "Playfair Display",serif;color:var(--forest);margin:0}.close{border:0;background:#f1f3ef;border-radius:50%;width:34px;height:34px;cursor:pointer}.field{display:block;margin:13px 0}.field span{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#46534d}.password-wrap{position:relative;display:flex;align-items:center}.password-wrap input{width:100%;padding-right:54px!important}.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#31564d;cursor:pointer}.password-toggle:hover{background:#edf2ef}.password-toggle:focus-visible{outline:2px solid #c9a64d;outline-offset:2px}.password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.password-toggle .eye-slash{display:none}.password-toggle[aria-pressed="true"] .eye-slash{display:block}
 .field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:3px}.muted{color:var(--muted);font-size:12px;line-height:1.7}.status{padding:10px 12px;background:#f4f5f1;border-radius:3px;font-size:12px;margin:12px 0}.status.error{background:#fff0ed;color:#9d3022}.status.ok{background:#eaf5ed;color:#1f6a3c}
-.cart-line,.order-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.cart-line button{border:0;background:none;color:#9d3022;cursor:pointer}.hidden{display:none!important}
+.cart-line,.order-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.cart-order{background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,24px);margin:0 0 18px}
+.cart-order-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cart-order-heading .eyebrow{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.cart-order-heading h3{margin:5px 0;font-size:21px;color:var(--forest)}
+.cart-order-heading p{margin:0;color:var(--muted);font-size:12px}
+.cart-order-count{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--line);font-weight:700}
+.cart-product-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.cart-product-image{width:76px;height:76px;object-fit:cover;border-radius:10px;background:#f1f1ed}
+.cart-product-details{display:flex;min-width:0;flex-direction:column;gap:6px}
+.cart-product-name{font-size:14px;line-height:1.35;color:var(--forest);overflow-wrap:anywhere}
+.cart-unit-price{font-size:12px;color:var(--muted)}
+.cart-quantity-control{display:flex;align-items:center;gap:12px;margin-top:3px}
+.cart-qty-button{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--forest);font-size:18px;cursor:pointer}
+.cart-product-total{display:flex;flex-direction:column;align-items:flex-end;gap:7px;text-align:right}
+.cart-product-total>span{font-size:11px;color:var(--muted)}
+.cart-product-total>b{font-size:14px;color:var(--forest);white-space:nowrap}
+.cart-remove{border:0;background:transparent;color:#9d3022;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px}
+.cart-order-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;font-size:15px}
+.cart-order-total strong{font-size:20px;color:var(--forest);white-space:nowrap}
+.cart-checkout{display:grid;gap:10px}
+.cart-checkout h3{font:600 20px Playfair Display,serif;color:var(--forest);margin:8px 0}
+@media(max-width:480px){.cart-product-row{grid-template-columns:62px minmax(0,1fr) auto;gap:9px}.cart-product-image{width:62px;height:62px}.cart-product-name{font-size:12px}.cart-product-total>b{font-size:12px}.cart-quantity-control{gap:8px}}
+.cart-line button{border:0;background:none;color:#9d3022;cursor:pointer}.hidden{display:none!important}
 @media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}nav{gap:13px}.feature-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){header{height:66px;padding:0 5%}nav{display:none}.logo img{width:52px;height:52px}.logo-name{font-size:15px;letter-spacing:.10em}.logo-name small{font-size:7px;letter-spacing:.25em}.actions .outline{display:inline-flex}.hero{padding:68px 7%;min-height:420px}.trust{grid-template-columns:1fr;padding:18px 7%;gap:10px}.section{padding:52px 6%}.section h2{font-size:29px}.products{grid-template-columns:1fr 1fr;gap:9px}.product img{height:125px}.product-info{padding:10px}.product h3{font-size:14px}.toolbar{align-items:stretch;flex-direction:column}.feature-grid{grid-template-columns:1fr}.callout{padding:38px 7%;display:block}.callout .btn{margin-top:18px}footer{padding:24px 7%}}
 
@@ -787,15 +810,16 @@ function renderCart(){
  const walletTotalNgn=cart.reduce((n,x)=>n+(Number(getProduct(x).price_ngn||0)*Math.max(0,Number(x.qty)||0)),0);
  const validCart=cart.every(x=>!!x.id&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0&&productAmount(getProduct(x))>0);
  const currencyOptions=(isNigeriaMarket?['NGN']:['NGN','USD','GBP','EUR','CAD','GHS','KES','ZAR','UGX','TZS','RWF','XAF','XOF','ZMW','EGP','INR','COP','SLL']).filter(code=>code==='NGN'||code==='USD'||Number(storeRates[code])>0).map(code=>'<option value="'+code+'" '+(code===storeCurrency?'selected':'')+'>'+code+'</option>').join('');
- host.innerHTML=cart.map((x,i)=>{
-  const product=getProduct(x),unit=productAmount(product),qty=Number(x.qty||1);
-  return '<div class="cart-line"><span style="flex:1;min-width:0"><b>'+safe(product.name||x.name)+'</b><br>'+formatStoreMoney(unit)+' each<div style="display:flex;align-items:center;gap:10px;margin-top:9px"><button type="button" class="btn quiet" style="padding:5px 11px" data-qty-dec="'+i+'" aria-label="Decrease quantity">−</button><b>'+qty+'</b><button type="button" class="btn quiet" style="padding:5px 11px" data-qty-inc="'+i+'" aria-label="Increase quantity">+</button></div></span><span style="text-align:right;white-space:nowrap"><b>'+formatStoreMoney(unit*qty)+'</b><br><button type="button" data-remove="'+i+'">Remove</button></span></div>';
- }).join('')+
- '<div class="cart-line"><b>Cart total ('+count+' item'+(count===1?'':'s')+')</b><b>'+formatStoreMoney(subtotal)+'</b></div>'+
+ const fallbackCartImage='https://images.unsplash.com/photo-1498049794561-7780e7231661?w=240&auto=format&fit=crop&q=80';
+ host.innerHTML='<section class="cart-order"><div class="cart-order-heading"><div><span class="eyebrow">YOUR SELECTION</span><h3>Order items</h3><p>'+count+' item'+(count===1?'':'s')+' in your cart</p></div><span class="cart-order-count">'+count+'</span></div>'+
+ '<div class="cart-order-items">'+cart.map((x,i)=>{
+  const product=getProduct(x),unit=productAmount(product),qty=Number(x.qty||1),photo=product.image_url||x.image_url||fallbackCartImage;
+  return '<article class="cart-product-row"><img class="cart-product-image" src="'+safe(photo)+'" alt="'+safe(product.name||x.name||'Product')+'" loading="lazy" onerror="this.onerror=null;this.src=\''+fallbackCartImage+'\'"><div class="cart-product-details"><b class="cart-product-name">'+safe(product.name||x.name||'Product')+'</b><span class="cart-unit-price">'+formatStoreMoney(unit)+' per item</span><div class="cart-quantity-control"><button type="button" class="cart-qty-button" data-qty-dec="'+i+'" aria-label="Decrease quantity">−</button><span>'+qty+'</span><button type="button" class="cart-qty-button" data-qty-inc="'+i+'" aria-label="Increase quantity">+</button></div></div><div class="cart-product-total"><span>Subtotal</span><b>'+formatStoreMoney(unit*qty)+'</b><button type="button" class="cart-remove" data-remove="'+i+'">Remove</button></div></article>';
+ }).join('')+'</div><div class="cart-order-total"><span>Order total</span><strong>'+formatStoreMoney(subtotal)+'</strong></div></section>'+
  '<label class="field"><span>Display and payment currency</span><select id="productCurrencySelect">'+currencyOptions+'</select></label>'+
  '<div class="status"><b>₦1,000 first-purchase bonus:</b> Credited once per account after the first successfully confirmed product order. It is added to your wallet and is not credited for an incomplete or failed order.</div>'+(validCart?'':'<div class="status" role="alert">One or more selected digital products have an invalid price or quantity. Please correct the cart and try again.</div>')+
- '<form id="productCheckoutForm" style="margin-top:18px">'+
- '<h3 style="font:600 20px Playfair Display,serif;color:var(--forest)">Choose how to pay</h3>'+
+ '<form id="productCheckoutForm" class="cart-checkout" style="margin-top:18px">'+
+ '<h3>Choose how to pay</h3>'+
  '<p class="muted">Pay securely through Flutterwave by an available card or bank-transfer method, or use your VANTEX wallet balance. Flutterwave methods depend on your country, currency and merchant settings.</p>'+
  '<button class="btn dark page-action" id="productCheckoutSubmit" type="submit" '+(!validCart?'disabled':'')+'>Pay by card or bank transfer · '+formatStoreMoney(subtotal)+'</button>'+
  '<button class="btn outline page-action" id="walletProductPurchase" type="button" '+(!validCart?'disabled':'')+'>Pay from VANTEX wallet (NGN) · '+formatNGN(walletTotalNgn)+'</button>'+
