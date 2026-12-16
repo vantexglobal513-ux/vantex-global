@@ -1159,7 +1159,7 @@ async function renderAccountPage(){
   const dailyCheckpointAdminResult=await supabase.rpc('admin_list_daily_commission_checkpoints');
   if(dailyCheckpointAdminResult.error)console.warn('Shared daily commission checkpoint ledger could not load:',dailyCheckpointAdminResult.error.message);
   const dailyCheckpointAdminRows=Array.isArray(dailyCheckpointAdminResult.data)?dailyCheckpointAdminResult.data:[];
-  const dailyPolicyResult=await supabase.from('investment_policy_settings').select('target_daily_earnings_rate,calculation_interval_hours').eq('policy_key','default').maybeSingle();
+  const dailyPolicyResult=await supabase.rpc('admin_get_daily_commission_policy');
   if(dailyPolicyResult.error)console.warn('Daily commission target rate could not load:',dailyPolicyResult.error.message);
   adminDailyTargetRate=dailyPolicyResult.data?.target_daily_earnings_rate==null?null:Number(dailyPolicyResult.data.target_daily_earnings_rate);
   adminCalculationIntervalHours=Number(dailyPolicyResult.data?.calculation_interval_hours||24);
