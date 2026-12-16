@@ -960,7 +960,11 @@ async function loadOrdersPage(){
  if(error){console.error('Orders query failed:',error);host.innerHTML='<div class="page-empty"><h3>Orders could not be loaded</h3><p>'+safe(error.message||'Please refresh and try again.')+'</p></div>';return}
  // Keep cancelled/failed checkout attempts in the database for audit, but show only live customer orders here.
  const visibleOrders=(orders||[]).filter(o=>o.status!=='cancelled');
- if(!visibleOrders.length){host.innerHTML='<div class="page-empty"><h3>No product orders yet</h3><p>After a successful purchase, the product, amount paid, 24-hour earnings checkpoint and 15-day maturity schedule will appear here.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
+ const cartProductIds=[...new Set((cart||[]).map(x=>x.id).filter(Boolean))];
+ let cartProductRows=[];
+ if(cartProductIds.length){const result=await supabase.from('products').select('id,name,image_url,price_ngn,price_usd').in('id',cartProductIds);if(!result.error)cartProductRows=result.data||[];else console.warn('Cart preview products could not be loaded:',result.error.message)}
+ const cartPreviewHtml=(cart||[]).length?'<section class="page-panel" style="margin:14px 0;padding:16px;border:1px solid #d9e4dc;border-radius:16px"><div class="eyebrow">CURRENT CART · NOT YET PURCHASED</div><h3 style="margin:6px 0">Items awaiting checkout</h3><p class="muted">These items are saved in your cart. They are shown separately from confirmed orders and do not start an earnings or maturity countdown until payment is successful.</p>'+(cart||[]).map(x=>{const product=cartProductRows.find(p=>p.id===x.id)||x;const qty=Math.max(1,Number(x.qty)||1);const price=Number(product.price_ngn||x.price_ngn||0);const image=product.image_url?'<img src="'+safe(product.image_url)+'" alt="'+safe(product.name||x.name||'Product')+'" style="width:58px;height:58px;object-fit:cover;border-radius:9px">':'<div style="width:58px;height:58px;border-radius:9px;background:#f0efe9;display:grid;place-items:center">VTX</div>';return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee">'+image+'<div style="flex:1;min-width:0"><b>'+safe(product.name||x.name||'Product')+'</b><div class="muted">Quantity: '+qty+' · '+(price?formatNGN(price*qty):'Price unavailable')+'</div></div><span class="wallet-status-pill pending">In cart</span></div>'}).join('')+'<button class="btn outline page-action" type="button" data-page="Cart" style="margin-top:12px">Review cart and checkout</button></section>':'';
+ if(!visibleOrders.length){host.innerHTML=cartPreviewHtml+'<div class="page-empty"><h3>No purchased orders yet</h3><p>After successful payment, each purchase will appear below with its own 24-hour checkpoint and 15-day maturity countdown.</p><button class="btn outline page-action" data-page="Shop">Browse products</button></div>';return}
  const ordersToDisplay=visibleOrders;
  const ids=ordersToDisplay.map(o=>o.id);
  const [itemsResult,paymentsResult,positionsResult]=await Promise.all([
@@ -977,7 +981,7 @@ async function loadOrdersPage(){
  const positionIds=positions.map(x=>x.id);
  let allocations=[];
  if(positionIds.length){const result=await supabase.from('trading_profit_allocations').select('investment_position_id,amount,currency_code,status,created_at,allocation_note,bank_payment_reference,bank_paid_at,wallet_amount_ngn').in('investment_position_id',positionIds).order('created_at',{ascending:false});if(result.error)console.warn('Profit-share allocations could not be loaded:',result.error.message);else allocations=result.data||[]}
- host.innerHTML=ordersToDisplay.map(o=>{
+ host.innerHTML=cartPreviewHtml+ordersToDisplay.map(o=>{
   const currency=o.payment_currency_code||o.currency_code||'USD';
   const paid=Number(o.payment_amount??o.total_usd??0);
   const orderItems=itemRows.filter(x=>x.order_id===o.id);
